@@ -1,6 +1,6 @@
 import { MetadataRoute } from "next";
 import { getAllProjects } from "@/lib/data/projects";
-import { IS_COMPANY_MODE, IS_PRODUCTS_ENABLED } from "@/lib/site-mode";
+import { IS_COMPANY_MODE } from "@/lib/site-mode";
 import { SITE_URL } from "@/lib/seo";
 
 export default function sitemap(): MetadataRoute.Sitemap {
@@ -9,16 +9,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   const companyRoutes: MetadataRoute.Sitemap = IS_COMPANY_MODE
     ? [
-        ...(IS_PRODUCTS_ENABLED
-          ? [
-              {
-                url: `${baseUrl}/products`,
-                lastModified: new Date(),
-                changeFrequency: "weekly" as const,
-                priority: 0.9,
-              },
-            ]
-          : []),
         {
           url: `${baseUrl}/ai`,
           lastModified: new Date(),
@@ -40,6 +30,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       lastModified: new Date(),
       changeFrequency: "monthly",
       priority: 0.8,
+    },
+    {
+      url: `${baseUrl}/products`,
+      lastModified: new Date(),
+      changeFrequency: "weekly",
+      priority: 0.9,
     },
     ...companyRoutes,
     {

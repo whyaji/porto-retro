@@ -4,6 +4,7 @@ export const enTranslations = {
     about: "About",
     experience: "Experience",
     skills: "Skills",
+    products: "Products",
     projects: "Projects",
     contact: "Contact",
     downloadCV: "Download Resume",
@@ -26,6 +27,16 @@ export const enTranslations = {
       platforms: "Web & Mobile Ecosystems",
       architecture: "Distributed Architecture",
     },
+  },
+  products: {
+    badge: "PRODUCTS",
+    title: "Products I Built and Sell",
+    subtitle: "Ready to use today. Each one has its own site with everything it does, so you can look around before you get in touch.",
+    viewAll: "See Product Details",
+    availableNow: "On sale now",
+    visit: "Visit",
+    newTab: "(opens in a new tab)",
+    heroLabel: "PRODUCTS ON SALE",
   },
   about: {
     title: "About Me",
@@ -65,6 +76,11 @@ export const enTranslations = {
     filterMobile: "Mobile Apps",
     filterSystem: "Systems & Backend",
     searchPlaceholder: "Search projects by name or tech...",
+    searchLabel: "Search projects",
+    categoryLabel: "Project categories",
+    resultCount: "Showing {shown} of {total} projects",
+    clearSearch: "Clear",
+    resetFilters: "Reset all filters",
     noProjectsFound: "No projects match your current search criteria.",
     viewDetail: "View Details",
     visitLive: "Visit Site",
@@ -117,6 +133,7 @@ export const enTranslations = {
     messagePlaceholder: "Write your message here...",
     submitBtn: "Send Message",
     sendingBtn: "Sending...",
+    verificationRequired: "Please complete the security check before sending.",
     successMessage:
       "Your message has been sent. I will reply via email shortly.",
     errorMessage:
@@ -131,6 +148,7 @@ export const enTranslations = {
     sourceCodeNote:
       "Built with Next.js, TypeScript, Tailwind CSS.",
     backToTop: "Back to Top",
+    skipToContent: "Skip to content",
   },
   notFound: {
     code: "404",

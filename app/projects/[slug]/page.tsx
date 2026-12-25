@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { PageTransition } from "@/components/ui/PageTransition";
 import {
   getAllProjects,
   getProjectBySlug,
@@ -64,7 +65,7 @@ export default async function ProjectDetailPage({ params }: Props) {
   const projectJsonLd = getProjectJsonLd(project);
 
   return (
-    <>
+    <PageTransition>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(projectJsonLd) }}
@@ -74,6 +75,6 @@ export default async function ProjectDetailPage({ params }: Props) {
         prevProject={prev}
         nextProject={next}
       />
-    </>
+    </PageTransition>
   );
 }

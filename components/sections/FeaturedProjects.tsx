@@ -22,7 +22,7 @@ export const FeaturedProjects: React.FC = () => {
             number="01"
             title={t.projects.title}
             subtitle={t.projects.subtitle}
-            className="mb-0 md:mb-0"
+            className="mb-0! md:mb-0!"
           />
           <Button
             href="/projects"
@@ -40,7 +40,7 @@ export const FeaturedProjects: React.FC = () => {
               key={project.id}
               project={project}
               featured={idx === 0}
-              className={idx === 7 ? "hidden lg:block" : ""}
+              className={idx === 7 ? "hidden lg:flex" : idx > 3 ? "hidden md:flex" : ""}
             />
           ))}
         </div>

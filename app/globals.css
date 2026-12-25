@@ -55,19 +55,20 @@
   --font-mono: var(--font-spacemono), monospace;
 }
 
-* {
-  box-sizing: border-box;
-  border-color: var(--border);
+/* In the base layer so border color utilities can override it */
+@layer base {
+  *,
+  ::before,
+  ::after {
+    box-sizing: border-box;
+    border-color: var(--border);
+  }
 }
 
 html {
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-}
-
-html[data-scroll-behavior="smooth"] {
-  scroll-behavior: smooth;
 }
 
 body {
@@ -100,15 +101,16 @@ code, kbd, samp, pre, .font-mono {
   border: 2px dashed var(--navy);
 }
 
-.retro-shadow-sm {
+/* Declared as utilities so variants such as hover:retro-shadow-lg work */
+@utility retro-shadow-sm {
   box-shadow: 2px 2px 0px var(--navy);
 }
 
-.retro-shadow {
+@utility retro-shadow {
   box-shadow: 4px 4px 0px var(--navy);
 }
 
-.retro-shadow-lg {
+@utility retro-shadow-lg {
   box-shadow: 6px 6px 0px var(--navy);
 }
 
@@ -152,9 +154,10 @@ code, kbd, samp, pre, .font-mono {
   background-image: radial-gradient(rgba(235, 237, 227, 0.12) 1.5px, transparent 1.5px);
 }
 
-/* Subtle Noise Texture Overlay */
+/* Subtle noise texture. A pre-rendered tile: an inline SVG filter would be
+   recomputed while scrolling and drop frames. */
 .bg-noise {
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.03'/%3E%3C/svg%3E");
+  background-image: url("/noise.png");
 }
 
 /* Custom Retro Scrollbar */
@@ -189,6 +192,28 @@ code, kbd, samp, pre, .font-mono {
   outline-offset: 2px;
 }
 
+/* Entrance motion: mobile drawer, dialogs */
+@keyframes drop {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+.animate-drop {
+  animation: drop 0.2s ease-out;
+}
+
+.animate-appear {
+  animation: appear 0.2s ease-out;
+}
+
 /* Marquee Animation */
 @keyframes marquee {
   0% {
@@ -205,8 +230,133 @@ code, kbd, samp, pre, .font-mono {
   animation: marquee 28s linear infinite;
 }
 
-.animate-marquee:hover {
+.animate-marquee:hover,
+.animate-marquee[data-paused="true"] {
   animation-play-state: paused;
+}
+
+/* Scroll reveal: fades the content of a section, never its background */
+[data-reveal="hidden"] > :not(section),
+[data-reveal="hidden"] > section > * {
+  opacity: 0;
+  translate: 0 16px;
+}
+
+[data-reveal="revealed"] > :not(section),
+[data-reveal="revealed"] > section > * {
+  transition:
+    opacity 0.45s ease-out,
+    translate 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Active menu item: one highlight that glides between links. Browsers without
+   anchor positioning keep the plain background set on the link itself. */
+@supports (anchor-name: --a) and (left: anchor(left)) {
+  .nav-link[aria-current="page"] {
+    anchor-name: --nav-active;
+    background-color: transparent;
+    box-shadow: none;
+    border-color: transparent;
+  }
+
+  .nav-highlight {
+    display: block;
+    position: absolute;
+    position-anchor: --nav-active;
+    left: anchor(left);
+    top: anchor(top);
+    width: anchor-size(width);
+    height: anchor-size(height);
+    background-color: var(--navy);
+    transition:
+      left 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+      width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+
+/* Page navigation (React <ViewTransition>, see components/ui/PageTransition) */
+:root {
+  --page-exit: 120ms;
+  --page-enter: 240ms;
+  --page-move: 380ms;
+  --page-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes page-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes page-shift {
+  from {
+    translate: var(--shift-x, 0) var(--shift-y, 0);
+  }
+}
+
+/* Let clicks through while a transition is running */
+::view-transition {
+  pointer-events: none;
+}
+
+::view-transition-old(.page),
+::view-transition-old(.nav-forward),
+::view-transition-old(.nav-back) {
+  animation: page-fade var(--page-exit) ease-in both reverse;
+}
+
+::view-transition-new(.page),
+::view-transition-new(.nav-forward),
+::view-transition-new(.nav-back) {
+  animation:
+    page-fade var(--page-enter) ease-out var(--page-exit) both,
+    page-shift var(--page-move) var(--page-ease) var(--page-exit) both;
+}
+
+::view-transition-new(.page) {
+  --shift-y: 12px;
+}
+
+::view-transition-new(.nav-forward) {
+  --shift-x: 48px;
+}
+
+::view-transition-new(.nav-back) {
+  --shift-x: -48px;
+}
+
+/* Project thumbnail growing into the detail image, and back */
+::view-transition-group(.morph) {
+  animation-duration: 420ms;
+  animation-timing-function: var(--page-ease);
+}
+
+::view-transition-old(.morph),
+::view-transition-new(.morph) {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  overflow: clip;
+}
+
+/* Project cards rearranging when a filter is chosen */
+::view-transition-group(.card) {
+  animation-duration: 320ms;
+  animation-timing-function: var(--page-ease);
+}
+
+/* The header is the fixed point: it never moves or fades between pages */
+::view-transition-group(site-header) {
+  animation: none;
+  z-index: 100;
+}
+
+::view-transition-old(site-header) {
+  display: none;
+}
+
+::view-transition-new(site-header) {
+  animation: none;
 }
 
 /* Reduced Motion */
@@ -221,5 +371,11 @@ code, kbd, samp, pre, .font-mono {
   }
   .animate-marquee {
     animation: none !important;
+  }
+  ::view-transition-old(*),
+  ::view-transition-new(*),
+  ::view-transition-group(*) {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
   }
 }

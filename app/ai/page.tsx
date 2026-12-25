@@ -4,6 +4,7 @@ import { IS_COMPANY_MODE } from "@/lib/site-mode";
 import { pageMetadata } from "@/lib/seo";
 import { AiPageContent } from "@/components/ai/AiPageContent";
 import { ContactCTA } from "@/components/sections/ContactCTA";
+import { PageTransition } from "@/components/ui/PageTransition";
 
 export const metadata: Metadata = pageMetadata(
   {
@@ -26,9 +27,11 @@ export default function AiPage() {
   }
 
   return (
-    <div className="w-full flex flex-col">
-      <AiPageContent />
-      <ContactCTA />
-    </div>
+    <PageTransition>
+      <div className="w-full flex flex-col">
+        <AiPageContent />
+        <ContactCTA />
+      </div>
+    </PageTransition>
   );
 }

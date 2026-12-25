@@ -10,6 +10,7 @@ export const ProjectsPageHeader: React.FC = () => {
 
   return (
     <SectionHeader
+      as="h1"
       number="01"
       badge={IS_COMPANY_MODE ? "SELECTED WORK" : "PORTFOLIO REPOSITORY"}
       title={

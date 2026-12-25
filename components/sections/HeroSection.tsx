@@ -7,6 +7,7 @@ import { getSiteIdentity } from "@/lib/data/site";
 import { companyData, pick } from "@/lib/data/company";
 import { IS_COMPANY_MODE } from "@/lib/site-mode";
 import { getAllProjects } from "@/lib/data/projects";
+import { getShowcaseProducts } from "@/lib/data/products";
 import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
 import {
@@ -18,6 +19,7 @@ import {
   FiSmartphone,
   FiCpu,
   FiCompass,
+  FiExternalLink,
 } from "react-icons/fi";
 
 const statIcons: Record<string, React.ReactNode> = {
@@ -28,7 +30,7 @@ const statIcons: Record<string, React.ReactNode> = {
 };
 
 const PersonalHeroBody: React.FC = () => {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const totalProjects = getAllProjects().length;
 
   return (
@@ -37,7 +39,7 @@ const PersonalHeroBody: React.FC = () => {
         {/* Left / Main Hero Column */}
         <div className="lg:col-span-8 space-y-6">
           {/* Main Headline */}
-          <div className="space-y-3 animate-in fade-in slide-in-from-bottom-4 duration-700">
+          <div className="space-y-3">
             <div className="inline-flex items-center gap-2 font-mono text-xs sm:text-sm font-bold text-[var(--green)]">
               <span>
                 {t.hero.greeting}{" "}
@@ -52,7 +54,7 @@ const PersonalHeroBody: React.FC = () => {
           </div>
 
           {/* Description */}
-          <p className="text-sm sm:text-base md:text-lg text-[var(--navy)]/80 font-sans leading-relaxed max-w-2xl animate-in fade-in duration-1000">
+          <p className="text-sm sm:text-base md:text-lg text-[var(--navy)]/80 font-sans leading-relaxed max-w-2xl">
             {t.hero.subtagline}
           </p>
 
@@ -114,21 +116,33 @@ const PersonalHeroBody: React.FC = () => {
               </div>
 
               <div className="border-t border-[var(--navy)]/10 pt-3">
-                <span className="text-[var(--navy)]/60 block text-[10px] font-bold">KEY METRICS</span>
-                <div className="grid grid-cols-2 gap-2 mt-1.5">
-                  <div className="p-2 bg-[var(--surface-light)] border border-[var(--navy)]/20">
-                    <span className="font-display font-black text-lg text-[var(--navy)] block">
-                      {totalProjects}+
-                    </span>
-                    <span className="text-[10px] text-[var(--navy)]/70">Production Apps</span>
-                  </div>
-                  <div className="p-2 bg-[var(--surface-light)] border border-[var(--navy)]/20">
-                    <span className="font-display font-black text-lg text-[var(--green)] block">
-                      2+ Yrs
-                    </span>
-                    <span className="text-[10px] text-[var(--navy)]/70">Engineering Exp</span>
-                  </div>
-                </div>
+                <span className="text-[var(--navy)]/60 block text-[10px] font-bold">{t.products.heroLabel}</span>
+                <ul className="mt-1.5 space-y-2">
+                  {getShowcaseProducts().map((product) => (
+                    <li key={product.id}>
+                      <a
+                        href={product.link}
+                        target="_blank"
+                        rel="noopener"
+                        className="group/link flex items-center justify-between gap-3 p-2.5 bg-[var(--surface-light)] border border-[var(--navy)]/20 hover:border-[var(--navy)] hover:bg-[var(--gold-muted)] transition-colors"
+                      >
+                        <span className="min-w-0">
+                          <span className="font-display font-extrabold text-sm block truncate">
+                            {pick(product.name, locale)}
+                          </span>
+                          <span className="font-sans text-xs text-[var(--navy)]/75 block">
+                            {pick(product.showcase.category, locale)}
+                          </span>
+                        </span>
+                        <FiExternalLink
+                          className="w-4 h-4 shrink-0 text-[var(--green)] transition-transform group-hover/link:translate-x-0.5"
+                          aria-hidden="true"
+                        />
+                        <span className="sr-only">{t.products.newTab}</span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
               </div>
             </div>
           </div>
@@ -197,7 +211,7 @@ const CompanyHeroBody: React.FC = () => {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
         {/* Left / Main Hero Column */}
         <div className="lg:col-span-8 space-y-6">
-          <div className="space-y-3 animate-in fade-in slide-in-from-bottom-4 duration-700">
+          <div className="space-y-3">
             <div className="inline-flex items-center gap-2 font-mono text-xs sm:text-sm font-bold text-[var(--green)]">
               <span>
                 {t.hero.greeting}{" "}
@@ -211,7 +225,7 @@ const CompanyHeroBody: React.FC = () => {
             </h1>
           </div>
 
-          <p className="text-sm sm:text-base md:text-lg text-[var(--navy)]/80 font-sans leading-relaxed max-w-2xl animate-in fade-in duration-1000">
+          <p className="text-sm sm:text-base md:text-lg text-[var(--navy)]/80 font-sans leading-relaxed max-w-2xl">
             {t.hero.subtagline}
           </p>
 

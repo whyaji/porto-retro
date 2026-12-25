@@ -4,6 +4,7 @@ import { Analytics } from "@vercel/analytics/react";
 import { I18nProvider } from "@/context/i18n-context";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
+import { SkipLink } from "@/components/layout/SkipLink";
 import {
   AUTHOR_NAME,
   DEFAULT_DESCRIPTION,
@@ -108,7 +109,6 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      data-scroll-behavior="smooth"
       className={`${bricolageGrotesque.variable} ${dmSans.variable} ${spaceMono.variable} antialiased`}
     >
       <head>
@@ -119,8 +119,9 @@ export default function RootLayout({
       </head>
       <body className="min-h-screen flex flex-col bg-[var(--surface)] text-[var(--navy)] bg-noise">
         <I18nProvider>
+          <SkipLink />
           <Navbar />
-          <main className="flex-1 w-full flex flex-col">{children}</main>
+          <main id="main" tabIndex={-1} className="flex-1 w-full flex flex-col">{children}</main>
           <Footer />
         </I18nProvider>
         <Analytics />

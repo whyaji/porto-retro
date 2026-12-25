@@ -4,6 +4,7 @@ import { ProjectFilter } from "@/components/projects/ProjectFilter";
 import { ProjectsPageHeader } from "@/components/projects/ProjectsPageHeader";
 import { ContactCTA } from "@/components/sections/ContactCTA";
 import { pageMetadata } from "@/lib/seo";
+import { PageTransition } from "@/components/ui/PageTransition";
 
 export const metadata: Metadata = pageMetadata(
   {
@@ -24,16 +25,18 @@ export default function ProjectsPage() {
   const projects = getAllProjects();
 
   return (
-    <div className="w-full py-12 md:py-20">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
-        <ProjectsPageHeader />
+    <PageTransition>
+      <div className="w-full py-12 md:py-20">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+          <ProjectsPageHeader />
 
-        <ProjectFilter projects={projects} />
-      </div>
+          <ProjectFilter projects={projects} />
+        </div>
 
-      <div className="mt-16">
-        <ContactCTA />
+        <div className="mt-16">
+          <ContactCTA />
+        </div>
       </div>
-    </div>
+    </PageTransition>
   );
 }

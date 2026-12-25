@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { useI18n } from "@/context/i18n-context";
 import { getWhatsAppUrl } from "@/lib/data/resume";
 import { getSiteIdentity } from "@/lib/data/site";
-import { IS_COMPANY_MODE, IS_PRODUCTS_ENABLED } from "@/lib/site-mode";
+import { IS_COMPANY_MODE } from "@/lib/site-mode";
 import {
   FiGithub,
   FiLinkedin,
@@ -34,11 +34,14 @@ export const Footer: React.FC = () => {
 
 
   const scrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    const reduceMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+    window.scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" });
   };
 
   return (
-    <footer className="w-full bg-[var(--navy)] text-[var(--surface)] border-t-4 border-[var(--gold)] mt-16">
+    <footer className="w-full bg-[var(--navy)] text-[var(--surface)] border-t-4 border-[var(--gold)]">
       {/* Top Banner / Ticker */}
       <div className="border-b border-[var(--surface)]/20 py-3 px-4 sm:px-8 bg-[var(--navy-dark)] text-xs font-mono">
         <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
@@ -159,17 +162,15 @@ export const Footer: React.FC = () => {
                   &gt; {t.nav.about}
                 </Link>
               </li>
-              {IS_PRODUCTS_ENABLED && (
-                <li>
-                  <Link
-                    href="/products"
-                    className="hover:text-[var(--gold)] transition-colors"
-                    aria-label="Footer Products link"
-                  >
-                    &gt; {t.nav.products}
-                  </Link>
-                </li>
-              )}
+              <li>
+                <Link
+                  href="/products"
+                  className="hover:text-[var(--gold)] transition-colors"
+                  aria-label="Footer Products link"
+                >
+                  &gt; {t.nav.products}
+                </Link>
+              </li>
               {IS_COMPANY_MODE && (
                 <li>
                   <Link

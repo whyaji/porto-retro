@@ -2,7 +2,6 @@
 
 import React from "react";
 import { useI18n } from "@/context/i18n-context";
-import { IS_PRODUCTS_ENABLED } from "@/lib/site-mode";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { Button } from "@/components/ui/Button";
 import {
@@ -21,6 +20,7 @@ export const AiPageContent: React.FC = () => {
     <div className="w-full py-12 md:py-20">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
         <SectionHeader
+          as="h1"
           badge={copy.badge}
           title={copy.title}
           subtitle={copy.subtitle}
@@ -147,16 +147,14 @@ export const AiPageContent: React.FC = () => {
             </p>
           </div>
           <div className="flex flex-wrap gap-3 shrink-0">
-            {IS_PRODUCTS_ENABLED && (
-              <Button
-                href="/products"
-                variant="outline"
-                size="lg"
-                leftIcon={<FiPackage className="w-4 h-4" />}
-              >
-                {copy.productsLink}
-              </Button>
-            )}
+            <Button
+              href="/products"
+              variant="outline"
+              size="lg"
+              leftIcon={<FiPackage className="w-4 h-4" />}
+            >
+              {copy.productsLink}
+            </Button>
             <Button
               href="/contact"
               variant="gold"

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { SkillsMatrix } from "@/components/sections/SkillsMatrix";
 import { ContactCTA } from "@/components/sections/ContactCTA";
 import { pageMetadata } from "@/lib/seo";
+import { PageTransition } from "@/components/ui/PageTransition";
 
 export const metadata: Metadata = pageMetadata(
   {
@@ -20,9 +21,11 @@ export const metadata: Metadata = pageMetadata(
 
 export default function SkillsPage() {
   return (
-    <div className="w-full flex flex-col">
-      <SkillsMatrix isFullPage />
-      <ContactCTA />
-    </div>
+    <PageTransition>
+      <div className="w-full flex flex-col">
+        <SkillsMatrix isFullPage />
+        <ContactCTA />
+      </div>
+    </PageTransition>
   );
 }

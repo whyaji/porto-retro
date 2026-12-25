@@ -17,14 +17,14 @@ export const IS_COMPANY_MODE = SITE_MODE === "company";
 export const IS_PERSONAL_MODE = !IS_COMPANY_MODE;
 
 /**
- * Feature flag for the "Our Own Products" surfaces: the homepage section, the
- * Products nav/footer links, and the /products page.
+ * Feature flag for the roadmap list on /products: free tools, products in
+ * development, and concepts. Hidden until `NEXT_PUBLIC_SHOW_PRODUCTS=true` is
+ * set in company mode.
  *
- * The code and content stay in the repo, but the surfaces stay hidden until
- * they are ready to be presented. Set `NEXT_PUBLIC_SHOW_PRODUCTS=true` (and run
- * in company mode) to show them again.
+ * Products on sale (entries with a `showcase` block in assets/products.json)
+ * do not depend on this flag. They are always shown, in both site modes.
  */
-export const IS_PRODUCTS_ENABLED =
+export const IS_PRODUCT_ROADMAP_ENABLED =
   IS_COMPANY_MODE && process.env.NEXT_PUBLIC_SHOW_PRODUCTS === "true";
 
 export type AiChatMode = "enabled" | "disabled" | "redirect";

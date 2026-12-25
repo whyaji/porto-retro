@@ -6,6 +6,8 @@ interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   size?: "sm" | "md" | "lg";
   href?: string;
   external?: boolean;
+  /** Link rel for external links. Use "noopener" to keep the referrer for our own sites. */
+  rel?: string;
   leftIcon?: React.ReactNode;
   rightIcon?: React.ReactNode;
   fullWidth?: boolean;
@@ -17,6 +19,8 @@ export const Button: React.FC<ButtonProps> = ({
   size = "md",
   href,
   external,
+  rel = "noopener noreferrer",
+  title,
   leftIcon,
   rightIcon,
   fullWidth,
@@ -56,7 +60,8 @@ export const Button: React.FC<ButtonProps> = ({
         <a
           href={href}
           target="_blank"
-          rel="noopener noreferrer"
+          rel={rel}
+          title={title}
           className={combinedClasses}
         >
           {leftIcon && <span className="inline-flex shrink-0">{leftIcon}</span>}
@@ -66,7 +71,7 @@ export const Button: React.FC<ButtonProps> = ({
       );
     }
     return (
-      <Link href={href} className={combinedClasses}>
+      <Link href={href} title={title} className={combinedClasses}>
         {leftIcon && <span className="inline-flex shrink-0">{leftIcon}</span>}
         <span>{children}</span>
         {rightIcon && <span className="inline-flex shrink-0">{rightIcon}</span>}
@@ -77,6 +82,7 @@ export const Button: React.FC<ButtonProps> = ({
   return (
     <button
       disabled={disabled}
+      title={title}
       className={combinedClasses}
       {...props}
     >

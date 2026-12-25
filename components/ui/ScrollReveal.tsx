@@ -4,18 +4,27 @@ import React, { useEffect, useRef, useState } from "react";
 
 interface ScrollRevealProps {
   children: React.ReactNode;
-  delay?: number;
-  direction?: "up" | "down" | "left" | "right" | "none";
   className?: string;
 }
 
+/**
+ * Fades content in as it scrolls into view. The styles live in globals.css
+ * under [data-reveal].
+ *
+ * Content is visible by default and only hidden once the observer confirms it
+ * sits below the viewport. Without JavaScript, in a background tab, or for a
+ * crawler, the page is therefore complete instead of blank.
+ *
+ * Around a <section>, only its content fades. The section background stays put,
+ * so scrolling never makes a full-width block of color pop in.
+ */
 export const ScrollReveal: React.FC<ScrollRevealProps> = ({
   children,
-  delay = 0,
-  direction = "up",
-  className = "",
+  className,
 }) => {
-  const [isVisible, setIsVisible] = useState(false);
+  const [state, setState] = useState<"initial" | "hidden" | "revealed">(
+    "initial"
+  );
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -24,40 +33,25 @@ export const ScrollReveal: React.FC<ScrollRevealProps> = ({
 
     const observer = new IntersectionObserver(
       ([entry]) => {
-        if (entry.isIntersecting) {
-          setIsVisible(true);
-          observer.unobserve(el);
+        const isBelowViewport =
+          !entry.isIntersecting && entry.boundingClientRect.top > 0;
+        if (isBelowViewport) {
+          setState("hidden");
+          return;
         }
+        setState("revealed");
+        observer.disconnect();
       },
-      { threshold: 0.05 }
+      // Start slightly early, so content is already arriving when it is seen
+      { rootMargin: "0px 0px 10% 0px" }
     );
 
     observer.observe(el);
     return () => observer.disconnect();
   }, []);
 
-  const getTransformClass = () => {
-    if (isVisible) return "opacity-100 translate-x-0 translate-y-0";
-    switch (direction) {
-      case "up":
-        return "opacity-0 translate-y-8";
-      case "down":
-        return "opacity-0 -translate-y-8";
-      case "left":
-        return "opacity-0 translate-x-8";
-      case "right":
-        return "opacity-0 -translate-x-8";
-      default:
-        return "opacity-0";
-    }
-  };
-
   return (
-    <div
-      ref={ref}
-      style={{ transitionDelay: `${delay}ms` }}
-      className={`transition-all duration-700 ease-out will-change-[opacity,transform] ${getTransformClass()} ${className}`}
-    >
+    <div ref={ref} data-reveal={state} className={className}>
       {children}
     </div>
   );

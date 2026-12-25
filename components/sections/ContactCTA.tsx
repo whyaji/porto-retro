@@ -5,7 +5,9 @@ import { useI18n } from "@/context/i18n-context";
 import { getSiteIdentity } from "@/lib/data/site";
 import { IS_COMPANY_MODE } from "@/lib/site-mode";
 import { Button } from "@/components/ui/Button";
+import { getWhatsAppUrl } from "@/lib/data/resume";
 import { FiDownload, FiArrowRight, FiMail } from "react-icons/fi";
+import { FaWhatsapp } from "react-icons/fa";
 
 export const ContactCTA: React.FC = () => {
   const { t } = useI18n();
@@ -26,10 +28,23 @@ export const ContactCTA: React.FC = () => {
               <p className="text-sm sm:text-base text-white/80 font-sans leading-relaxed max-w-2xl">
                 {t.contact.subtitle}
               </p>
-              <div className="flex flex-wrap items-center gap-4 text-xs font-mono text-white/70 pt-2">
-                <span>📧 {identity.contact.email}</span>
-                <span>•</span>
-                <span>📱 {identity.contact.phone}</span>
+              <div className="flex flex-wrap items-center gap-x-6 gap-y-1 text-sm font-mono text-white/85 pt-1">
+                <a
+                  href={`mailto:${identity.contact.email}`}
+                  className="inline-flex items-center gap-2 py-2 hover:text-[var(--gold)] transition-colors"
+                >
+                  <FiMail className="w-4 h-4 shrink-0" aria-hidden="true" />
+                  {identity.contact.email}
+                </a>
+                <a
+                  href={getWhatsAppUrl()}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 py-2 hover:text-[var(--gold)] transition-colors"
+                >
+                  <FaWhatsapp className="w-4 h-4 shrink-0" aria-hidden="true" />
+                  {identity.contact.phone}
+                </a>
               </div>
             </div>
 
