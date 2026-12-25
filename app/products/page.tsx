@@ -1,39 +1,38 @@
 import type { Metadata } from "next";
-import { redirect } from "next/navigation";
-import { IS_COMPANY_MODE, IS_PRODUCTS_ENABLED } from "@/lib/site-mode";
-import { pageMetadata } from "@/lib/seo";
+import { getShowcaseProducts } from "@/lib/data/products";
+import { getProductListJsonLd, pageMetadata } from "@/lib/seo";
 import { ProductsPageContent } from "@/components/products/ProductsPageContent";
 import { ContactCTA } from "@/components/sections/ContactCTA";
+import { PageTransition } from "@/components/ui/PageTransition";
 
 export const metadata: Metadata = pageMetadata(
   {
-    title: "Projects & Systems Catalogue",
+    title: "Products",
     description:
-      "The project catalogue of Wahyu Patriaji: production web, mobile, and backend systems.",
+      "Software built and sold by Wahyu Patriaji: Resonator, classroom control for Windows computer labs, and day., digital wedding invitations with RSVP.",
     path: "/products",
   },
   {
     title: "Products",
     description:
-      "Patriaworks products with honest development status: a CBT practice app running in production, and document summarization and extraction tools in development.",
+      "Software built and sold by Patriaworks: Resonator, classroom control for Windows computer labs, and day., digital wedding invitations with RSVP.",
     path: "/products",
   },
 );
 
 export default function ProductsPage() {
-  if (!IS_COMPANY_MODE) {
-    redirect("/projects");
-  }
-
-  // Hidden behind the products flag for now; the code stays in place.
-  if (!IS_PRODUCTS_ENABLED) {
-    redirect("/");
-  }
-
   return (
-    <div className="w-full flex flex-col">
-      <ProductsPageContent />
-      <ContactCTA />
-    </div>
+    <PageTransition>
+      <div className="w-full flex flex-col">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(getProductListJsonLd(getShowcaseProducts())),
+          }}
+        />
+        <ProductsPageContent />
+        <ContactCTA />
+      </div>
+    </PageTransition>
   );
 }

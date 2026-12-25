@@ -4,6 +4,7 @@ export const idTranslations = {
     about: "Tentang",
     experience: "Pengalaman",
     skills: "Keahlian",
+    products: "Produk",
     projects: "Proyek",
     contact: "Kontak",
     downloadCV: "Unduh Resume",
@@ -26,6 +27,16 @@ export const idTranslations = {
       platforms: "Ekosistem Web & Mobile",
       architecture: "Arsitektur Terdistribusi",
     },
+  },
+  products: {
+    badge: "PRODUK",
+    title: "Produk yang Saya Buat dan Jual",
+    subtitle: "Siap dipakai hari ini. Masing-masing punya situs sendiri yang menjelaskan semua fungsinya, jadi Anda bisa melihat-lihat dulu sebelum menghubungi.",
+    viewAll: "Lihat Detail Produk",
+    availableNow: "Sudah dijual",
+    visit: "Kunjungi",
+    newTab: "(terbuka di tab baru)",
+    heroLabel: "PRODUK YANG DIJUAL",
   },
   about: {
     title: "Tentang Saya",
@@ -65,6 +76,11 @@ export const idTranslations = {
     filterMobile: "Aplikasi Mobile",
     filterSystem: "Sistem & Backend",
     searchPlaceholder: "Cari proyek berdasarkan nama atau teknologi...",
+    searchLabel: "Cari proyek",
+    categoryLabel: "Kategori proyek",
+    resultCount: "Menampilkan {shown} dari {total} proyek",
+    clearSearch: "Hapus",
+    resetFilters: "Atur ulang filter",
     noProjectsFound: "Tidak ada proyek yang sesuai dengan pencarian Anda.",
     viewDetail: "Lihat Detail",
     visitLive: "Kunjungi Situs",
@@ -116,6 +132,7 @@ export const idTranslations = {
     messageLabel: "Pesan",
     messagePlaceholder: "Tuliskan pesan Anda di sini...",
     submitBtn: "Kirim Pesan",
+    verificationRequired: "Selesaikan pemeriksaan keamanan sebelum mengirim.",
     sendingBtn: "Mengirim...",
     successMessage:
       "Pesan Anda berhasil dikirim. Saya akan membalas melalui email segera.",
@@ -130,6 +147,7 @@ export const idTranslations = {
     rights: "Hak cipta dilindungi.",
     sourceCodeNote:
       "Dibangun dengan Next.js, TypeScript, Tailwind CSS.",
+    skipToContent: "Lewati ke konten",
     backToTop: "Kembali ke Atas",
   },
   notFound: {

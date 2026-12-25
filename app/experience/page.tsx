@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { ExperienceSection } from "@/components/sections/ExperienceSection";
 import { ContactCTA } from "@/components/sections/ContactCTA";
 import { pageMetadata } from "@/lib/seo";
+import { PageTransition } from "@/components/ui/PageTransition";
 
 export const metadata: Metadata = pageMetadata(
   {
@@ -20,9 +21,11 @@ export const metadata: Metadata = pageMetadata(
 
 export default function ExperiencePage() {
   return (
-    <div className="w-full flex flex-col">
-      <ExperienceSection isFullPage />
-      <ContactCTA />
-    </div>
+    <PageTransition>
+      <div className="w-full flex flex-col">
+        <ExperienceSection isFullPage />
+        <ContactCTA />
+      </div>
+    </PageTransition>
   );
 }

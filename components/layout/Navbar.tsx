@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useI18n } from "@/context/i18n-context";
@@ -8,7 +8,7 @@ import { LanguageToggle } from "@/components/ui/LanguageToggle";
 import { Button } from "@/components/ui/Button";
 import { getSiteIdentity } from "@/lib/data/site";
 import { companyData, pick } from "@/lib/data/company";
-import { IS_COMPANY_MODE, IS_PRODUCTS_ENABLED, AI_CHAT_MODE, AI_CHAT_URL } from "@/lib/site-mode";
+import { IS_COMPANY_MODE, AI_CHAT_MODE, AI_CHAT_URL } from "@/lib/site-mode";
 import { FiMenu, FiX, FiDownload, FiTerminal, FiArrowRight, FiCpu } from "react-icons/fi";
 
 export const Navbar: React.FC = () => {
@@ -16,6 +16,7 @@ export const Navbar: React.FC = () => {
   const { t, locale } = useI18n();
   const identity = getSiteIdentity(locale);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
   const [scrolled, setScrolled] = useState(false);
   const [ollamaAvailable, setOllamaAvailable] = useState<boolean | null>(null);
 
@@ -26,6 +27,18 @@ export const Navbar: React.FC = () => {
     window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
+
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      setMobileMenuOpen(false);
+      menuButtonRef.current?.focus();
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [mobileMenuOpen]);
 
   useEffect(() => {
     if (AI_CHAT_MODE === "enabled") {
@@ -43,14 +56,8 @@ export const Navbar: React.FC = () => {
   const navLinks = [
     { href: "/", label: t.nav.home },
     { href: "/about", label: t.nav.about },
-    ...(IS_COMPANY_MODE
-      ? [
-          ...(IS_PRODUCTS_ENABLED
-            ? [{ href: "/products", label: t.nav.products }]
-            : []),
-          { href: "/ai", label: t.nav.ai },
-        ]
-      : []),
+    { href: "/products", label: t.nav.products },
+    ...(IS_COMPANY_MODE ? [{ href: "/ai", label: t.nav.ai }] : []),
     { href: "/experience", label: t.nav.experience },
     { href: "/skills", label: t.nav.skills },
     { href: "/projects", label: t.nav.projects },
@@ -67,10 +74,9 @@ export const Navbar: React.FC = () => {
 
   return (
     <header
-      className={`sticky top-0 z-50 w-full transition-all duration-300 ${
-        scrolled
-          ? "bg-[var(--surface)]/95 backdrop-blur-md border-b-2 border-[var(--navy)] shadow-lg"
-          : "bg-[var(--surface)] border-b-2 border-[var(--navy)]"
+      style={{ viewTransitionName: "site-header" }}
+      className={`sticky top-0 z-50 w-full bg-[var(--surface)] border-b-2 border-[var(--navy)] transition-shadow duration-300 ${
+        scrolled ? "shadow-lg" : ""
       }`}
     >
       {/* Top Microbar (Desktop Fixed Height: 28px) */}
@@ -114,16 +120,18 @@ export const Navbar: React.FC = () => {
 
         {/* Desktop Navigation Links */}
         <nav
-          className="hidden lg:flex items-center gap-1"
+          className="relative hidden xl:flex items-center gap-1"
           aria-label="Main Navigation"
         >
+          <span className="nav-highlight hidden retro-shadow-sm" aria-hidden="true" />
           {navLinks.map((link) => {
             const active = isActive(link.href);
             return (
               <Link
                 key={link.href}
                 href={link.href}
-                className={`px-2.5 py-1 text-xs font-bold font-mono transition-colors whitespace-nowrap ${
+                aria-current={active ? "page" : undefined}
+                className={`nav-link relative px-2.5 py-1 text-xs font-bold font-mono transition-colors whitespace-nowrap ${
                   active
                     ? "bg-[var(--navy)] text-[var(--surface)] border border-[var(--navy)] retro-shadow-sm"
                     : "text-[var(--navy)] hover:bg-[var(--surface-dark)] hover:text-[var(--navy)] border border-transparent"
@@ -136,7 +144,7 @@ export const Navbar: React.FC = () => {
         </nav>
 
         {/* Actions (Language Toggle, Chat AI & CV Download) */}
-        <div className="hidden lg:flex items-center gap-2 shrink-0">
+        <div className="hidden xl:flex items-center gap-2 shrink-0">
           <LanguageToggle />
           {AI_CHAT_MODE !== "disabled" && (
             <Button
@@ -170,11 +178,13 @@ export const Navbar: React.FC = () => {
         </div>
 
         {/* Mobile Menu Toggle & Language */}
-        <div className="flex items-center gap-2 lg:hidden">
+        <div className="flex items-center gap-2 xl:hidden">
           <LanguageToggle />
           <button
+            ref={menuButtonRef}
             type="button"
             onClick={() => setMobileMenuOpen((prev) => !prev)}
+            aria-controls="mobile-menu"
             className="p-2 border-2 border-[var(--navy)] bg-[var(--surface-light)] text-[var(--navy)] retro-shadow-sm focus:outline-none"
             aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
             aria-expanded={mobileMenuOpen}
@@ -190,7 +200,10 @@ export const Navbar: React.FC = () => {
 
       {/* Mobile Drawer Menu */}
       {mobileMenuOpen && (
-        <div className="lg:hidden border-t-2 border-[var(--navy)] bg-[var(--surface)] px-4 pt-3 pb-6 space-y-3 animate-in slide-in-from-top duration-200 shadow-xl">
+        <div
+          id="mobile-menu"
+          className="xl:hidden max-h-[calc(100dvh-60px)] overflow-y-auto overscroll-contain border-t-2 border-[var(--navy)] bg-[var(--surface)] px-4 pt-3 pb-6 space-y-3 animate-drop shadow-xl"
+        >
           <nav className="flex flex-col space-y-1.5" aria-label="Mobile Navigation">
             {navLinks.map((link) => {
               const active = isActive(link.href);
@@ -198,6 +211,7 @@ export const Navbar: React.FC = () => {
                 <Link
                   key={link.href}
                   href={link.href}
+                  aria-current={active ? "page" : undefined}
                   onClick={() => setMobileMenuOpen(false)}
                   className={`px-4 py-2.5 text-sm font-bold font-mono border-2 border-[var(--navy)] ${
                     active
@@ -210,7 +224,7 @@ export const Navbar: React.FC = () => {
               );
             })}
           </nav>
-          <div className="pt-2 space-y-2">
+          <div className="pt-2 space-y-2" onClick={() => setMobileMenuOpen(false)}>
             {AI_CHAT_MODE !== "disabled" && (
               <Button
                 href={chatAiHref}

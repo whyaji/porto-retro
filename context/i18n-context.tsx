@@ -1,6 +1,6 @@
 "use client";
 
-import React, { createContext, useContext, useSyncExternalStore, useCallback, useMemo } from "react";
+import React, { createContext, useContext, useEffect, useSyncExternalStore, useCallback, useMemo } from "react";
 import type { Locale } from "@/types/project";
 import { resolveTranslations, type Translations } from "@/i18n/company";
 import { SITE_MODE } from "@/lib/site-mode";
@@ -41,10 +41,14 @@ function getServerSnapshot(): Locale {
 export function I18nProvider({ children }: { children: React.ReactNode }) {
   const locale = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
 
+  // Keep <html lang> in step with the stored language, including on first load
+  useEffect(() => {
+    document.documentElement.lang = locale;
+  }, [locale]);
+
   const setLocale = useCallback((newLocale: Locale) => {
     try {
       localStorage.setItem(LOCAL_STORAGE_KEY, newLocale);
-      document.documentElement.lang = newLocale;
       window.dispatchEvent(new Event("patriaworks_locale_change"));
     } catch {
       // ignore in restricted envs

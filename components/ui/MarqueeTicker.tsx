@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useI18n } from "@/context/i18n-context";
 import { companyData, pickList } from "@/lib/data/company";
 import { IS_COMPANY_MODE } from "@/lib/site-mode";
@@ -27,6 +27,19 @@ export const MarqueeTicker: React.FC<MarqueeTickerProps> = ({
   className = "",
 }) => {
   const { locale } = useI18n();
+  const ref = useRef<HTMLDivElement>(null);
+  const [isOnScreen, setIsOnScreen] = useState(true);
+
+  // An animation nobody can see still costs frames while the page scrolls
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(([entry]) =>
+      setIsOnScreen(entry.isIntersecting)
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
   const resolvedItems =
     items ??
     (IS_COMPANY_MODE
@@ -36,10 +49,14 @@ export const MarqueeTicker: React.FC<MarqueeTickerProps> = ({
 
   return (
     <div
+      ref={ref}
       className={`w-full overflow-hidden bg-[var(--navy)] text-[var(--surface)] py-2.5 border-y-2 border-[var(--gold)] font-mono text-xs select-none ${className}`}
       aria-hidden="true"
     >
-      <div className="animate-marquee flex items-center gap-6">
+      <div
+        className="animate-marquee flex items-center gap-6"
+        data-paused={!isOnScreen}
+      >
         {displayList.map((item, index) => (
           <span key={index} className="inline-flex items-center gap-6 shrink-0">
             <span className="font-extrabold tracking-wider text-white">

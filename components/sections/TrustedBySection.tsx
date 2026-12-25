@@ -125,7 +125,7 @@ export const TrustedBySection: React.FC = () => {
         selectedItem &&
         createPortal(
           <div
-            className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-[var(--navy)]/75 backdrop-blur-sm animate-in fade-in duration-200"
+            className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-[var(--navy)]/75 backdrop-blur-sm animate-appear"
             onClick={() => setSelectedItem(null)}
             role="dialog"
             aria-modal="true"
@@ -137,6 +137,8 @@ export const TrustedBySection: React.FC = () => {
             >
               {/* Top Close Button */}
               <button
+                type="button"
+                autoFocus
                 onClick={() => setSelectedItem(null)}
                 className="absolute top-4 right-4 p-2 bg-[var(--surface-light)] border-2 border-[var(--navy)] text-[var(--navy)] hover:bg-[var(--gold)] transition-colors focus:outline-none cursor-pointer"
                 aria-label={t.trustedBy.closeModal}

@@ -8,8 +8,9 @@ import { SkillsMatrix } from "@/components/sections/SkillsMatrix";
 import { ServicesSection } from "@/components/sections/ServicesSection";
 import { ProductsSection } from "@/components/sections/ProductsSection";
 import { ScrollReveal } from "@/components/ui/ScrollReveal";
-import { IS_COMPANY_MODE, IS_PRODUCTS_ENABLED } from "@/lib/site-mode";
+import { IS_COMPANY_MODE } from "@/lib/site-mode";
 import { pageMetadata, DEFAULT_TITLE } from "@/lib/seo";
+import { PageTransition } from "@/components/ui/PageTransition";
 
 // Dynamically import below-the-fold sections for optimal initial bundle size
 const TrustedBySection = dynamic(
@@ -60,47 +61,47 @@ export const metadata: Metadata = {
 
 export default function HomePage() {
   return (
-    <div className="flex flex-col w-full">
-      <HeroSection />
-      <MarqueeTicker />
+    <PageTransition>
+      <div className="flex flex-col w-full">
+        <HeroSection />
+        <MarqueeTicker />
 
-      {IS_PRODUCTS_ENABLED && (
-        <ScrollReveal direction="up">
+        <ScrollReveal>
           <ProductsSection />
         </ScrollReveal>
-      )}
 
-      {IS_COMPANY_MODE && (
-        <ScrollReveal direction="up">
-          <ServicesSection />
+        {IS_COMPANY_MODE && (
+          <ScrollReveal>
+            <ServicesSection />
+          </ScrollReveal>
+        )}
+
+        <ScrollReveal>
+          <FeaturedProjects />
         </ScrollReveal>
-      )}
 
-      <ScrollReveal direction="up">
-        <FeaturedProjects />
-      </ScrollReveal>
+        <ScrollReveal>
+          <ExperienceSection />
+        </ScrollReveal>
 
-      <ScrollReveal direction="up">
-        <ExperienceSection />
-      </ScrollReveal>
+        <ScrollReveal>
+          <SkillsMatrix />
+        </ScrollReveal>
 
-      <ScrollReveal direction="up">
-        <SkillsMatrix />
-      </ScrollReveal>
+        <ScrollReveal>
+          <TrustedBySection />
+        </ScrollReveal>
 
-      <ScrollReveal direction="up">
-        <TrustedBySection />
-      </ScrollReveal>
+        <ScrollReveal>
+          <TestimonialsSection />
+        </ScrollReveal>
 
-      <ScrollReveal direction="up">
-        <TestimonialsSection />
-      </ScrollReveal>
+        <ScrollReveal>
+          <AchievementsSection />
+        </ScrollReveal>
 
-      <ScrollReveal direction="up">
-        <AchievementsSection />
-      </ScrollReveal>
-
-      <ContactCTA />
-    </div>
+        <ContactCTA />
+      </div>
+    </PageTransition>
   );
 }

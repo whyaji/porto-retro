@@ -1,5 +1,160 @@
 [
   {
+    "id": "resonator",
+    "name": {
+      "en": "Resonator",
+      "id": "Resonator"
+    },
+    "tagline": {
+      "en": "Run the whole computer lab from the teacher's desk: classroom control and language lab software for Windows.",
+      "id": "Kendalikan seluruh lab komputer dari meja guru: perangkat lunak kontrol kelas dan lab bahasa untuk Windows."
+    },
+    "problem": {
+      "en": "In a computer lab, one teacher has to keep dozens of screens on the lesson, hand out files, and mark tests, often on a school internet connection that drops.",
+      "id": "Di lab komputer, satu guru harus menjaga puluhan layar tetap pada pelajaran, membagikan berkas, dan menilai tes, sering kali dengan internet sekolah yang putus-putus."
+    },
+    "users": {
+      "en": "Schools, vocational centers, and language labs with Windows PCs on a local network.",
+      "id": "Sekolah, lembaga vokasi, dan lab bahasa dengan PC Windows di jaringan lokal."
+    },
+    "features": {
+      "en": [
+        "See every student screen live, broadcast yours, and lock or control any PC",
+        "Language lab: record, compare sound waves, and talk in group voice rooms",
+        "Six ways to test the class, from worksheets and quizzes to a Cerdas Cermat buzzer",
+        "Kurikulum Merdeka and SKKNI teaching documents built in",
+        "Lessons run on the school network, so class goes on when the internet is down"
+      ],
+      "id": [
+        "Pantau semua layar siswa secara langsung, siarkan layar guru, dan kunci atau kendalikan PC mana pun",
+        "Lab bahasa: rekam suara, bandingkan gelombang suara, dan bicara di ruang suara kelompok",
+        "Enam cara menguji kelas, dari lembar kerja dan kuis sampai bel Cerdas Cermat",
+        "Dokumen ajar Kurikulum Merdeka dan SKKNI sudah tersedia di dalamnya",
+        "Pelajaran berjalan di jaringan sekolah, jadi kelas tetap lanjut saat internet mati"
+      ]
+    },
+    "status": "live",
+    "statusNote": {
+      "en": "On sale now. Licenses are arranged directly by WhatsApp or email.",
+      "id": "Sudah dijual. Lisensi diurus langsung lewat WhatsApp atau email."
+    },
+    "aiRole": null,
+    "link": "https://resonator.id/",
+    "tech": [
+      "Tauri",
+      "Rust",
+      "React",
+      "TypeScript",
+      "Hono",
+      "PostgreSQL",
+      "SQLite"
+    ],
+    "showcase": {
+      "image": "/products/resonator-landing.webp",
+      "imageAlt": {
+        "en": "Resonator landing page showing the teacher console with a grid of live student screens",
+        "id": "Halaman Resonator yang menampilkan konsol guru dengan deretan layar siswa secara langsung"
+      },
+      "accent": "#1d4ed8",
+      "category": {
+        "en": "Classroom software for Windows",
+        "id": "Perangkat lunak kelas untuk Windows"
+      },
+      "price": {
+        "en": "Price on request",
+        "id": "Harga sesuai permintaan"
+      },
+      "priceNote": {
+        "en": "Annual or lifetime license, 20 to 500 student PCs",
+        "id": "Lisensi tahunan atau seumur hidup, 20 sampai 500 PC siswa"
+      },
+      "secondaryLink": {
+        "href": "https://resonator.id/manual/teacher",
+        "label": {
+          "en": "Read the manual",
+          "id": "Baca panduan"
+        }
+      }
+    }
+  },
+  {
+    "id": "day-wedding-invitation",
+    "name": {
+      "en": "day. by PatriaWorks",
+      "id": "day. by PatriaWorks"
+    },
+    "tagline": {
+      "en": "Digital wedding invitations with ready-made themes, a personal link for every guest, and RSVP.",
+      "id": "Undangan pernikahan digital dengan tema siap pakai, tautan pribadi untuk setiap tamu, dan RSVP."
+    },
+    "problem": {
+      "en": "Printed invitations are costly to change and say nothing about who is coming. Couples need one link they can personalize, share, and keep up to date.",
+      "id": "Undangan cetak mahal untuk diubah dan tidak memberi tahu siapa yang akan hadir. Pasangan butuh satu tautan yang bisa dipersonalisasi, dibagikan, dan diperbarui."
+    },
+    "users": {
+      "en": "Couples in Indonesia planning their wedding.",
+      "id": "Pasangan di Indonesia yang sedang menyiapkan pernikahan."
+    },
+    "features": {
+      "en": [
+        "Three themes: Javanese Royal Heritage, Modern Ivory Editorial, and Romantic Blush Garden",
+        "A unique invitation address and a verified guest list with personal guest links",
+        "Countdown, photo gallery, background music, wishes, and RSVP",
+        "Digital envelope for gifts",
+        "A dashboard and private media library to customize everything"
+      ],
+      "id": [
+        "Tiga tema: Javanese Royal Heritage, Modern Ivory Editorial, dan Romantic Blush Garden",
+        "Alamat undangan unik dan daftar tamu terverifikasi dengan tautan pribadi per tamu",
+        "Hitung mundur, galeri foto, musik latar, ucapan, dan RSVP",
+        "Amplop digital untuk hadiah",
+        "Dashboard dan media library pribadi untuk mengatur semuanya"
+      ]
+    },
+    "status": "live",
+    "statusNote": {
+      "en": "On sale now. Every theme has a live demo you can open before choosing.",
+      "id": "Sudah dijual. Setiap tema punya demo langsung yang bisa dibuka sebelum memilih."
+    },
+    "aiRole": null,
+    "link": "https://day.patriaworks.my.id/",
+    "tech": [
+      "Next.js",
+      "React",
+      "TypeScript",
+      "Tailwind CSS",
+      "Drizzle ORM",
+      "PostgreSQL"
+    ],
+    "showcase": {
+      "image": "/products/day-hero.webp",
+      "imageAlt": {
+        "en": "day. landing page with three digital wedding invitations shown on phones",
+        "id": "Halaman day. dengan tiga undangan pernikahan digital yang ditampilkan di ponsel"
+      },
+      "accent": "#5a3825",
+      "category": {
+        "en": "Digital wedding invitations",
+        "id": "Undangan pernikahan digital"
+      },
+      "price": {
+        "en": "Rp 100,000",
+        "id": "Rp 100.000"
+      },
+      "priceNote": {
+        "en": "Per theme, normally Rp 150,000",
+        "id": "Per tema, harga normal Rp 150.000"
+      },
+      "secondaryLink": {
+        "href": "https://day.patriaworks.my.id/demo/theme-1",
+        "label": {
+          "en": "Open live demo",
+          "id": "Buka demo langsung"
+        }
+      }
+    }
+  },
+  {
     "id": "cbt-utbk-ukppu",
     "name": {
       "en": "CBT UTBK/UKPPU Practice App",
@@ -38,7 +193,13 @@
     },
     "aiRole": null,
     "link": "/utbk-ukppu",
-    "tech": ["Next.js", "React", "TypeScript", "Tailwind CSS", "Browser Storage"]
+    "tech": [
+      "Next.js",
+      "React",
+      "TypeScript",
+      "Tailwind CSS",
+      "Browser Storage"
+    ]
   },
   {
     "id": "document-assistant",
@@ -130,6 +291,11 @@
       "id": "AI akan menyusun draft pembahasan, aplikasi memeriksanya terhadap kunci jawaban, lalu orang meninjaunya sebelum dirilis. Ini rencana, bukan fitur yang sudah jalan."
     },
     "link": null,
-    "tech": ["Planned: AI API", "Planned: Next.js Route Handlers", "Next.js", "TypeScript"]
+    "tech": [
+      "Planned: AI API",
+      "Planned: Next.js Route Handlers",
+      "Next.js",
+      "TypeScript"
+    ]
   }
 ]

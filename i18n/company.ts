@@ -19,7 +19,6 @@ type DeepPartial<T> = {
  */
 export interface CompanyOnlyTranslations {
   nav: {
-    products: string;
     ai: string;
   };
   services: {
@@ -35,11 +34,8 @@ export interface CompanyOnlyTranslations {
     viewAll: string;
   };
   products: {
-    badge: string;
-    title: string;
-    subtitle: string;
-    viewAll: string;
-    homeNote: string;
+    roadmapTitle: string;
+    roadmapSubtitle: string;
     statusLegendTitle: string;
     statusLive: string;
     statusInProgress: string;
@@ -83,7 +79,6 @@ export type TranslationsOverride = DeepPartial<BaseTranslations>;
 
 const enCompanyOnly: CompanyOnlyTranslations = {
   nav: {
-    products: "Products",
     ai: "AI",
   },
   services: {
@@ -100,13 +95,9 @@ const enCompanyOnly: CompanyOnlyTranslations = {
     viewAll: "View All Work",
   },
   products: {
-    badge: "PRODUCTS",
-    title: "Our Own Products",
-    subtitle:
-      "Client systems live under Work. Our own products live here, each shown with its current development status.",
-    viewAll: "See All Products",
-    homeNote:
-      "Alongside client work, we are building products of our own, and we add AI-powered features to them only where a language model is the right tool. See how we approach AI.",
+    roadmapTitle: "Free Tools and Work in Progress",
+    roadmapSubtitle:
+      "Not for sale. Each one is shown with its current development status.",
     statusLegendTitle: "DEVELOPMENT STATUS",
     statusLive: "Live: runs in production today.",
     statusInProgress: "In development: being built, nothing shipped yet.",
@@ -171,7 +162,6 @@ const enCompanyOnly: CompanyOnlyTranslations = {
 
 const idCompanyOnly: CompanyOnlyTranslations = {
   nav: {
-    products: "Produk",
     ai: "AI",
   },
   services: {
@@ -188,13 +178,9 @@ const idCompanyOnly: CompanyOnlyTranslations = {
     viewAll: "Lihat Semua Karya",
   },
   products: {
-    badge: "PRODUK",
-    title: "Produk Kami Sendiri",
-    subtitle:
-      "Sistem klien ada di halaman Karya. Produk kami sendiri ada di sini, masing-masing dengan status pengembangannya saat ini.",
-    viewAll: "Lihat Semua Produk",
-    homeNote:
-      "Selain mengerjakan proyek klien, kami membangun produk kami sendiri, dan menambahkan fitur bertenaga AI hanya bila model bahasa memang alat yang tepat. Lihat cara kami mendekati AI.",
+    roadmapTitle: "Alat Gratis dan yang Sedang Dikembangkan",
+    roadmapSubtitle:
+      "Tidak dijual. Masing-masing ditampilkan dengan status pengembangannya saat ini.",
     statusLegendTitle: "STATUS PENGEMBANGAN",
     statusLive: "Live: berjalan di produksi hari ini.",
     statusInProgress: "Dikembangkan: sedang dibangun, belum ada yang dikirim.",
@@ -277,6 +263,11 @@ const enCompanyOverrides: TranslationsOverride = {
     downloadCV: "How We Work",
     statusBadge: "Taking on new projects",
   },
+  products: {
+    title: "Our Own Products",
+    subtitle:
+      "Built, run, and sold by Patriaworks. Each one has its own site with everything it does, so you can look around before you get in touch.",
+  },
   about: {
     title: "About Patriaworks",
     subtitle: "Who we are, what we build, and how the studio is set up",
@@ -349,6 +340,11 @@ const idCompanyOverrides: TranslationsOverride = {
     contactMe: "Mulai Proyek",
     downloadCV: "Cara Kami Bekerja",
     statusBadge: "Sedang menerima proyek baru",
+  },
+  products: {
+    title: "Produk Kami Sendiri",
+    subtitle:
+      "Dibuat, dijalankan, dan dijual oleh Patriaworks. Masing-masing punya situs sendiri yang menjelaskan semua fungsinya, jadi Anda bisa melihat-lihat dulu sebelum menghubungi.",
   },
   about: {
     title: "Tentang Patriaworks",

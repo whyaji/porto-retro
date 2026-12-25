@@ -37,7 +37,7 @@ export const ContactForm: React.FC = () => {
   const onSubmit = async (data: ContactFormData) => {
     if (turnstileSiteKey && !turnstileToken) {
       setStatus("error");
-      setServerMessage("Please complete the security verification (Turnstile).");
+      setServerMessage(t.contact.verificationRequired);
       return;
     }
 
@@ -81,7 +81,7 @@ export const ContactForm: React.FC = () => {
       </div>
 
       {status === "success" && (
-        <div className="mb-6 p-4 bg-[var(--green-muted)] border-2 border-[var(--green)] flex items-start gap-3 text-[var(--green)]">
+        <div role="status" className="mb-6 p-4 bg-[var(--green-muted)] border-2 border-[var(--green)] flex items-start gap-3 text-[var(--green)]">
           <FiCheckCircle className="w-5 h-5 shrink-0 mt-0.5" />
           <div className="text-xs sm:text-sm font-mono font-semibold">
             {serverMessage || t.contact.successMessage}
@@ -90,7 +90,7 @@ export const ContactForm: React.FC = () => {
       )}
 
       {status === "error" && (
-        <div className="mb-6 p-4 bg-red-50 border-2 border-red-600 flex items-start gap-3 text-red-700">
+        <div role="alert" className="mb-6 p-4 bg-red-50 border-2 border-red-600 flex items-start gap-3 text-red-700">
           <FiAlertCircle className="w-5 h-5 shrink-0 mt-0.5" />
           <div className="text-xs sm:text-sm font-mono font-semibold">
             {serverMessage || t.contact.errorMessage}
@@ -112,10 +112,14 @@ export const ContactForm: React.FC = () => {
             type="text"
             placeholder={t.contact.namePlaceholder}
             {...register("name")}
+            autoComplete="name"
+            aria-required="true"
+            aria-invalid={Boolean(errors.name)}
+            aria-describedby={errors.name ? "name-error" : undefined}
             className="w-full px-3.5 py-2.5 bg-[var(--surface-light)] border-2 border-[var(--navy)] text-sm font-sans text-[var(--navy)] placeholder-[var(--navy)]/40 focus:bg-white focus:outline-none transition-colors"
           />
           {errors.name && (
-            <p className="mt-1 text-xs font-mono text-red-600">
+            <p id="name-error" className="mt-1 text-xs font-mono text-red-600">
               {errors.name.message}
             </p>
           )}
@@ -134,10 +138,14 @@ export const ContactForm: React.FC = () => {
             type="email"
             placeholder={t.contact.emailPlaceholder}
             {...register("email")}
+            autoComplete="email"
+            aria-required="true"
+            aria-invalid={Boolean(errors.email)}
+            aria-describedby={errors.email ? "email-error" : undefined}
             className="w-full px-3.5 py-2.5 bg-[var(--surface-light)] border-2 border-[var(--navy)] text-sm font-sans text-[var(--navy)] placeholder-[var(--navy)]/40 focus:bg-white focus:outline-none transition-colors"
           />
           {errors.email && (
-            <p className="mt-1 text-xs font-mono text-red-600">
+            <p id="email-error" className="mt-1 text-xs font-mono text-red-600">
               {errors.email.message}
             </p>
           )}
@@ -156,10 +164,13 @@ export const ContactForm: React.FC = () => {
             type="text"
             placeholder={t.contact.subjectPlaceholder}
             {...register("subject")}
+            aria-required="true"
+            aria-invalid={Boolean(errors.subject)}
+            aria-describedby={errors.subject ? "subject-error" : undefined}
             className="w-full px-3.5 py-2.5 bg-[var(--surface-light)] border-2 border-[var(--navy)] text-sm font-sans text-[var(--navy)] placeholder-[var(--navy)]/40 focus:bg-white focus:outline-none transition-colors"
           />
           {errors.subject && (
-            <p className="mt-1 text-xs font-mono text-red-600">
+            <p id="subject-error" className="mt-1 text-xs font-mono text-red-600">
               {errors.subject.message}
             </p>
           )}
@@ -178,10 +189,13 @@ export const ContactForm: React.FC = () => {
             rows={5}
             placeholder={t.contact.messagePlaceholder}
             {...register("message")}
+            aria-required="true"
+            aria-invalid={Boolean(errors.message)}
+            aria-describedby={errors.message ? "message-error" : undefined}
             className="w-full px-3.5 py-2.5 bg-[var(--surface-light)] border-2 border-[var(--navy)] text-sm font-sans text-[var(--navy)] placeholder-[var(--navy)]/40 focus:bg-white focus:outline-none transition-colors resize-y"
           />
           {errors.message && (
-            <p className="mt-1 text-xs font-mono text-red-600">
+            <p id="message-error" className="mt-1 text-xs font-mono text-red-600">
               {errors.message.message}
             </p>
           )}

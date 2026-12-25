@@ -33,6 +33,10 @@ All resume and project details are strictly driven by JSON data files:
 1. `assets/resume.json`: Experience, roles, education, contacts, and personal summary.
 2. `assets/project-detail.json`: 16 enterprise web GIS, mobile, and backend systems with bilingual short descriptions, full descriptions, and detailed feature breakdowns (`general` vs `nerd`).
 
+3. `assets/products.json`: Products. An entry with a `showcase` block (screenshot, price, landing page link) is on sale and appears on the homepage, in the hero card, and on `/products`. Entries without one are roadmap items, shown only in company mode with `NEXT_PUBLIC_SHOW_PRODUCTS=true`.
+
+To add a product for sale, save a 1440x900 screenshot of its landing page in `public/products/`, then add an entry with a `link` and a `showcase` block. Use a new file name when replacing a screenshot, because optimized images are cached by URL.
+
 No portfolio information is duplicated or hardcoded inside React components.
 
 ```text
@@ -59,6 +63,16 @@ The application natively supports **Indonesian (`id`, default)** and **English (
 
 ---
 
+## 🎞 Page Transitions
+
+Navigation uses React's `<ViewTransition>`, which Next.js supports without extra packages. Browsers without support simply switch pages.
+
+- Wrap the content of every new `page.tsx` in `<PageTransition>` (`components/ui/PageTransition.tsx`).
+- Links default to a soft fade. Add `transitionTypes={NAV_FORWARD}` when a link goes deeper and `NAV_BACK` when it returns.
+- Timing and motion live in `app/globals.css`, and are switched off for visitors who prefer reduced motion.
+
+---
+
 ## 📂 Project Structure
 
 ```text
@@ -67,7 +81,7 @@ The application natively supports **Indonesian (`id`, default)** and **English (
 │   ├── globals.css           # Modern-retro theme variables, tactile shadows, patterns
 │   ├── page.tsx              # Home landing page
 │   ├── about/page.tsx        # Bio, engineering focus & achievements
-│   ├── products/page.tsx     # Patriaworks products with development status (company mode)
+│   ├── products/page.tsx     # Products on sale, each linking to its own landing page
 │   ├── ai/page.tsx           # Technology & AI: shipped engineering vs planned AI work
 │   ├── experience/page.tsx   # Interactive career timeline
 │   ├── skills/page.tsx       # Tech stack & skill matrix

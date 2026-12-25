@@ -1,11 +1,13 @@
 "use client";
 
-import React, { useState, useEffect, useCallback, useRef } from "react";
+import React, { useState, useEffect, useCallback, useRef, ViewTransition } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import type { ProjectMeta } from "@/types/project";
 import { useI18n } from "@/context/i18n-context";
+import { PROJECT_THUMBNAIL_SIZES } from "@/components/projects/ProjectCard";
 import { Badge } from "@/components/ui/Badge";
+import { NAV_BACK, NAV_FORWARD } from "@/components/ui/PageTransition";
 import { Button } from "@/components/ui/Button";
 import {
   FiArrowLeft,
@@ -78,15 +80,17 @@ export const ProjectDetailClient: React.FC<ProjectDetailClientProps> = ({
     setLightboxIndex((prev) => (prev !== null ? (prev - 1 + images.length) % images.length : null));
   }, [images.length, lightboxIndex, resetZoom]);
 
-  // Auto-scroll main showcase thumbnail list when active image changes
+  // Center the active thumbnail in its strip. Scrolls the strip only:
+  // scrollIntoView would also scroll the page, so it opened partway down.
   useEffect(() => {
-    if (thumbnailRefs.current[activeImageIndex]) {
-      thumbnailRefs.current[activeImageIndex]?.scrollIntoView({
-        behavior: "smooth",
-        block: "nearest",
-        inline: "center",
-      });
-    }
+    const thumbnail = thumbnailRefs.current[activeImageIndex];
+    const strip = thumbnail?.parentElement;
+    if (!thumbnail || !strip) return;
+    strip.scrollTo({
+      left:
+        thumbnail.offsetLeft - (strip.clientWidth - thumbnail.clientWidth) / 2,
+      behavior: "smooth",
+    });
   }, [activeImageIndex]);
 
   // Auto-scroll lightbox thumbnail list when lightbox index changes
@@ -268,6 +272,7 @@ export const ProjectDetailClient: React.FC<ProjectDetailClientProps> = ({
         <div>
           <Link
             href="/projects"
+            transitionTypes={NAV_BACK}
             className="inline-flex items-center gap-2 font-mono text-xs font-bold text-[var(--navy)] hover:text-[var(--green)] transition-colors px-3 py-1.5 bg-[var(--surface-light)] border border-[var(--navy)] retro-shadow-sm"
           >
             <FiArrowLeft className="w-3.5 h-3.5" />
@@ -338,18 +343,37 @@ export const ProjectDetailClient: React.FC<ProjectDetailClientProps> = ({
 
             {/* Main 16:9 Featured Frame */}
             <div className="relative w-full aspect-video bg-[var(--navy-dark)] border-2 border-[var(--navy)] overflow-hidden group">
-              <Image
-                src={images[activeImageIndex]}
-                alt={`${project.name} preview ${activeImageIndex + 1}`}
-                fill
-                sizes="(max-width: 1200px) 100vw, 1100px"
-                priority
-                className="object-cover cursor-pointer transition-transform duration-300 group-hover:scale-102"
-                onClick={() => {
-                  setLightboxIndex(activeImageIndex);
-                  resetZoom();
-                }}
-              />
+              {/* The card thumbnail, already cached when coming from the list.
+                  It fills the frame until the large image has loaded. */}
+              {activeImageIndex === 0 && project.thumbnail && (
+                <Image
+                  src={project.thumbnail}
+                  alt=""
+                  fill
+                  sizes={PROJECT_THUMBNAIL_SIZES}
+                  loading="eager"
+                  decoding="sync"
+                  className="object-cover"
+                />
+              )}
+              <ViewTransition
+                name={`project-${project.slug}`}
+                share="morph"
+                default="none"
+              >
+                <Image
+                  src={images[activeImageIndex]}
+                  alt={`${project.name} preview ${activeImageIndex + 1}`}
+                  fill
+                  sizes="(max-width: 1200px) 100vw, 1100px"
+                  priority
+                  className="object-cover cursor-pointer transition-transform duration-300 group-hover:scale-102"
+                  onClick={() => {
+                    setLightboxIndex(activeImageIndex);
+                    resetZoom();
+                  }}
+                />
+              </ViewTransition>
 
               {/* Prev / Next controls */}
               {images.length > 1 && (
@@ -386,7 +410,7 @@ export const ProjectDetailClient: React.FC<ProjectDetailClientProps> = ({
 
             {/* Thumbnail Navigation Row with Auto-Scroll */}
             {images.length > 1 && (
-              <div className="flex items-center gap-3 overflow-x-auto pb-2 pt-1 scrollbar-thin">
+              <div className="relative flex items-center gap-3 overflow-x-auto pb-2 pt-1 scrollbar-thin">
                 {images.map((img, idx) => (
                   <button
                     key={idx}
@@ -745,6 +769,7 @@ export const ProjectDetailClient: React.FC<ProjectDetailClientProps> = ({
           {prevProject ? (
             <Link
               href={`/projects/${prevProject.slug}`}
+              transitionTypes={NAV_BACK}
               className="w-full sm:w-auto inline-flex items-center justify-between sm:justify-start gap-2 p-3 bg-[var(--card)] border-2 border-[var(--navy)] retro-shadow-sm hover:bg-[var(--surface-light)] transition-colors font-bold text-[var(--navy)]"
             >
               <FiArrowLeft className="w-4 h-4" />
@@ -760,6 +785,7 @@ export const ProjectDetailClient: React.FC<ProjectDetailClientProps> = ({
           {nextProject ? (
             <Link
               href={`/projects/${nextProject.slug}`}
+              transitionTypes={NAV_FORWARD}
               className="w-full sm:w-auto inline-flex items-center justify-between sm:justify-end gap-2 p-3 bg-[var(--card)] border-2 border-[var(--navy)] retro-shadow-sm hover:bg-[var(--surface-light)] transition-colors font-bold text-[var(--navy)]"
             >
               <div className="text-right">

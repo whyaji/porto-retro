@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getSiteIdentity } from "@/lib/data/site";
 import { companyData } from "@/lib/data/company";
 import { IS_COMPANY_MODE } from "@/lib/site-mode";
+import type { ShowcaseProduct } from "@/types/product";
 import type { ProjectMeta } from "@/types/project";
 
 export const SITE_URL =
@@ -262,6 +263,30 @@ export function getWebSiteJsonLd() {
     publisher: {
       "@id": IS_COMPANY_MODE ? `${SITE_URL}/#organization` : `${SITE_URL}/#person`,
     },
+  };
+}
+
+/** Products on sale, listed for search engines on /products. */
+export function getProductListJsonLd(products: ShowcaseProduct[]) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    itemListElement: products.map((product, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      item: {
+        "@type": "SoftwareApplication",
+        name: product.name.en,
+        description: product.tagline.en,
+        url: product.link,
+        image: absoluteUrl(product.showcase.image),
+        author: {
+          "@type": IS_COMPANY_MODE ? "Organization" : "Person",
+          name: AUTHOR_NAME,
+          url: SITE_URL,
+        },
+      },
+    })),
   };
 }
 
