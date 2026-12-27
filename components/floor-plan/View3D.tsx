@@ -101,7 +101,7 @@ function SceneBar() {
     <div className="fp-float is-top">
       <Popover label={tr("Camera angle")} trigger={<TbCube aria-hidden />} width={210}>
         {(close) => CAMERAS.map(([id, name]) => (
-          <button key={id} type="button" className="fp-item" onClick={() => { live.scene?.preset(id); close(); }}>{tr(name)}</button>
+          <button key={id} type="button" className="fp-item" onClick={() => { live.scene?.preset(id, project.settings.north); close(); }}>{tr(name)}</button>
         ))}
       </Popover>
       <IconButton icon={TbPerspective} label={ortho ? tr("Use perspective") : tr("Use parallel projection")} active={ortho} onClick={() => {

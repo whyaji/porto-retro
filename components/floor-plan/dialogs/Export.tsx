@@ -8,6 +8,7 @@ import { floorToDxf } from "@/lib/floor-plan/io/dxf";
 import { download, fileName, sheetsToPdf, sheetToImage, sheetToSvg } from "@/lib/floor-plan/io/render";
 import { composeSheet, SCALES, type PaperId, type SheetOptions } from "@/lib/floor-plan/io/sheet";
 import { useStudio } from "@/lib/floor-plan/store";
+import { CompassFields } from "../Compass";
 import { useTr } from "../i18n";
 import { Modal, NumberField, Section, Segmented, SelectField, Toggle } from "../ui";
 import { InfoFields } from "./Settings";
@@ -135,6 +136,7 @@ export function ExportDialog({ onClose }: { onClose(): void }) {
               {frame.titleBlock && <Section title={tr("Project information")} open={false}><InfoFields /></Section>}
             </>
           )}
+          {(sheets || format === "dxf") && <Section title={tr("Compass and rotation")}><CompassFields /></Section>}
           {(sheets || format === "dxf") && (
             <Section title={tr("Drawing content")} open={sheets}>
               {PLAN.filter(([key]) => sheets || (key !== "roomColors" && key !== "hatches")).map(([key, name]) => (

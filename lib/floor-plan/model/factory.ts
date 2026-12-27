@@ -34,6 +34,8 @@ export const DEFAULT_SETTINGS: Settings = {
   floorHeight: 3200,
   ceilingHeight: 2800,
   gridSize: 100,
+  north: 0,
+  turn: null,
   defaults: {
     exteriorThickness: 200, interiorThickness: 120, doorWidth: 900, doorHeight: 2100,
     windowWidth: 1200, windowHeight: 1200, windowSill: 900,
@@ -41,7 +43,7 @@ export const DEFAULT_SETTINGS: Settings = {
   snap: { enabled: true, grid: true, walls: true, objects: true, angle: true, guides: true },
   canvas: {
     background: null, grid: true, rulers: true, guides: true, dimensions: true, roomLabels: true,
-    objectLabels: false, wallLabels: false, layout: false,
+    objectLabels: false, wallLabels: false, layout: false, compass: "full",
   },
   display: {
     quality2d: "standard", quality3d: "medium", textures: "low", shadows: true, lights: false,

@@ -5,7 +5,7 @@ import { shapeOf } from "../catalog/shapes";
 import { zoneType } from "../catalog/zones";
 import { inwardOf, largestOf, outlinesOf } from "../geometry/region";
 import {
-  add, along, angleOf, boxOf, dist, dot, EMPTY_BOX, growBox, hatch, joinBox, labelPoint, mid, perp, rotate, unit, sub,
+  add, along, angleOf, boxOf, dist, dot, EMPTY_BOX, growBox, hatch, joinBox, labelPoint, mid, perp, rotate, unit, upright, sub,
   type Box, type Pt,
 } from "../geometry/vec";
 import { bodyAt, axisOf } from "../geometry/walls";
@@ -13,6 +13,7 @@ import {
   buildableOf, buildingBox, dimGeometry, itemCorners, itemSize, landOf, landOn, noteCorners, openingCorners, openingsOf, roomFaces,
   sketchWall, wallOutline, wallPieces, wallsOf, withLayout, zoneParts, zonesOf, type RoomFace, type ZoneParts,
 } from "../model/derive";
+import { rotateElements } from "../model/ops";
 import type { Dim, El, Floor, Item, Land, Line, Note, Opening, Project, Room, Unit, Wall, Zone } from "../model/schema";
 import { formatArea, formatLength } from "../model/units";
 import { openingPrims } from "./openings";
@@ -156,8 +157,6 @@ function roomLabel(rf: RoomFace, unitOf: Unit, tr: PlanOptions["tr"]): Prim[] {
     ...(small ? [] : [label(face.label, size, { size: 10, color: "@soft", dy: 1.45, halo: true, fit })]),
   ];
 }
-
-const upright = (deg: number) => (deg > 90 || deg <= -90 ? deg - 180 * Math.sign(deg) : deg);
 
 /** A dimension line with architectural ticks. `snug` keeps the number inside its own span. */
 export function dimensionPrims(a: Pt, b: Pt, p: Pt, q: Pt, text: string, color = "@dim", tick = 60, snug = false): Prim[] {
@@ -311,10 +310,39 @@ export const linePrims = (l: Line): Prim[] => [
   { k: "poly", pts: l.pts, closed: l.closed, stroke: l.color ?? "@ink", lw: l.weight, dash: DASHES[l.dash] },
 ];
 
-/** Dimension chains around the building: wall positions, then the overall size. */
+/** How far most walls lean from the page: between -45 and 45 degrees. */
+function leanOf(walls: Wall[]): number {
+  const found: { deg: number; length: number }[] = [];
+  for (const w of walls) {
+    if (w.bulge) continue;
+    const raw = angleOf(sub(w.b, w.a));
+    const deg = raw - Math.round(raw / 90) * 90;
+    const same = found.find((f) => [0, 90].some((k) => Math.abs(Math.abs(f.deg - deg) - k) < 0.1));
+    if (same) same.length += dist(w.a, w.b);
+    else found.push({ deg, length: dist(w.a, w.b) });
+  }
+  return found.reduce((best, f) => (f.length > best.length + 1 ? f : best), { deg: 0, length: 0 }).deg;
+}
+
+/** Dimensions around the building, along its own walls when the building is turned. */
 export function buildingDimensions(floor: Floor, unitOf: Unit): Prim[] {
   const walls = wallsOf(floor);
   if (!walls.length) return [];
+  const lean = leanOf(walls);
+  if (Math.abs(lean) < 0.05) return dimensionChains(floor, unitOf);
+  const level = rotateElements(floor, walls.map((w) => w.id), -lean, { x: 0, y: 0 });
+  return dimensionChains(level, unitOf).map((p): Prim => {
+    if (p.k === "poly") return { ...p, pts: p.pts.map((q) => rotate(q, lean)) };
+    const rot = (p.rot ?? 0) + lean;
+    const turned = upright(rot);
+    // Text that is flipped to stay readable keeps to its side of the line
+    return { ...p, ...rotate(p, lean), rot: turned, dy: Math.abs(turned - rot) > 1 ? -(p.dy ?? 0) : p.dy };
+  });
+}
+
+/** Wall positions, then the overall size, for a building in line with the page. */
+function dimensionChains(floor: Floor, unitOf: Unit): Prim[] {
+  const walls = wallsOf(floor);
   const b = buildingBox(floor);
   const straight = walls.filter((w) => !w.bulge);
   const chain = (axis: "x" | "y"): number[] => {

@@ -5,7 +5,7 @@ import { PlanEditor } from "@/lib/floor-plan/editor/controller";
 import { useTr } from "./i18n";
 import { fitPlan, isNarrow, live, useUi } from "./runtime";
 
-const PAPER = { light: "#fbfcfb", dark: "#18211e" };
+export const PAPER = { light: "#fbfcfb", dark: "#18211e" };
 
 export function PlanCanvas() {
   const tr = useTr();

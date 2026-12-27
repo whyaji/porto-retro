@@ -240,6 +240,10 @@ export const settingsSchema = z.object({
   floorHeight: positive,
   ceilingHeight: positive,
   gridSize: num.min(10).max(10000),
+  /** Where north is: degrees clockwise from the top of the page. */
+  north: num.default(0),
+  /** How far the whole drawing was turned, and north with it, around which point. Null when it was not. */
+  turn: z.object({ deg: num, north: num, x: num, y: num }).nullable().default(null),
   defaults: z.object({
     exteriorThickness: positive,
     interiorThickness: positive,
@@ -268,6 +272,8 @@ export const settingsSchema = z.object({
     wallLabels: z.boolean(),
     /** Layout mode: walls are plain lines and areas are measured to them. */
     layout: z.boolean().default(false),
+    /** Shown next to the plan and on exported sheets. */
+    compass: z.enum(["off", "arrow", "full"]).default("full"),
   }),
   display: z.object({
     quality2d: z.enum(["draft", "standard", "high"]),

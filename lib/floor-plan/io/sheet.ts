@@ -1,9 +1,10 @@
 import { roomCategory } from "../catalog/materials";
-import { along, boxesMeet, isEmptyBox, rotate, type Box, type Pt } from "../geometry/vec";
+import { boxesMeet, boxOf, clamp, growBox, isEmptyBox, type Box, type Pt } from "../geometry/vec";
 import { floorStats, landOn, roomFaces, siteStats, withLayout } from "../model/derive";
 import type { Floor, Project } from "../model/schema";
 import { formatArea } from "../model/units";
 import { blockColor, buildPlan, planBox, roomTitle, zoneColor, zoneTitle, type PlanOptions } from "../drawing/plan";
+import { compassPrims } from "../drawing/compass";
 import { label, line, paletteFor, poly, type Palette, type Prim } from "../drawing/prims";
 
 /** A printable page. Everything on it is in paper millimetres. */
@@ -62,6 +63,10 @@ export function sheetNumber(first: string, index: number): string {
   return digits ? first.slice(0, -digits.length) + String(Number(digits) + index).padStart(digits.length, "0") : `${first}-${index + 1}`;
 }
 
+/** How many parts of the drawing lie in a box. */
+const partsIn = (prims: Prim[], box: Box) =>
+  prims.filter((p) => boxesMeet(box, p.k === "poly" ? boxOf(p.pts) : growBox(boxOf([p]), p.size * Math.max(0.6, p.rot ? 0.6 : p.text.length * 0.25)))).length;
+
 /** Shrinks text that is wider than its cell. */
 const fitted = (text: string, size: number, width: number) =>
   Math.min(size, width / Math.max(1, text.length * 0.54));
@@ -84,12 +89,30 @@ export function composeSheet(project: Project, floor: Floor, o: SheetOptions): S
   const fits = (s: number) => bw / s <= area.w - inset * 2 && bh / s <= area.h - inset * 2;
   const scale = o.scale ?? SCALES.find(fits) ?? Math.ceil(Math.max(bw / (area.w - inset * 2), bh / (area.h - inset * 2)) / 100) * 100;
 
-  const dx = area.x + area.w / 2 - (empty ? 0 : (box.x0 + box.x1) / 2) / scale;
+  let dx = area.x + area.w / 2 - (empty ? 0 : (box.x0 + box.x1) / 2) / scale;
   const dy = area.y + area.h / 2 - (empty ? 0 : (box.y0 + box.y1) / 2) / scale;
-  const view: Box = { x0: (area.x - dx) * scale, x1: (area.x + area.w - dx) * scale, y0: (area.y - dy) * scale, y1: (area.y + area.h - dy) * scale };
-  const drawing = plan.filter((g) => boxesMeet(g.box, view)).flatMap((g) => toPaper(g.prims, scale, dx, dy));
+  const draw = () => {
+    const view: Box = { x0: (area.x - dx) * scale, x1: (area.x + area.w - dx) * scale, y0: (area.y - dy) * scale, y1: (area.y + area.h - dy) * scale };
+    return plan.filter((g) => boxesMeet(g.box, view)).flatMap((g) => toPaper(g.prims, scale, dx, dy));
+  };
+  let drawing = draw();
 
-  const frame: Prim[] = [];
+  // The compass takes the corner with the least drawing in it
+  const { north, canvas: { compass } } = project.settings;
+  const r = clamp(Math.min(w, h) * 0.045, 6, 16);
+  const [x0, x1, y0, y1] = [area.x + r + 4, area.x + area.w - r - 4, area.y + r + 4, area.y + area.h - r - 4];
+  const corners: Pt[] = [{ x: x1, y: y0 }, { x: x0, y: y0 }, { x: x1, y: y1 }];
+  const freest = () => corners.map((c) => ({ c, parts: partsIn(drawing, growBox(boxOf([c]), r)) })).reduce((a, b) => (b.parts < a.parts ? b : a));
+  let spot = freest();
+  const [need, spare] = [r * 2 + 8, area.w - bw / scale];
+  if (compass !== "off" && spot.parts && spare > need + 4) {
+    // Moving the plan aside makes room for it
+    dx -= need - spare / 2;
+    drawing = draw();
+    spot = freest();
+  }
+
+  const frame: Prim[] = compassPrims(spot.c, r, north, compass, tr);
   const text = (x: number, y: number, value: string, size: number, more: Partial<Extract<Prim, { k: "text" }>> = {}) =>
     frame.push(label({ x, y }, value, { size, unit: "mm", align: "left", ...more }));
   const rule = (x0: number, y0: number, x1: number, y1: number, lw = 0.18) =>
@@ -172,7 +195,7 @@ export function composeSheet(project: Project, floor: Floor, o: SheetOptions): S
       x += cw;
     }
 
-    // Scale bar and north arrow
+    // Scale bar
     const unitMm = [500, 1000, 2000, 5000, 10000].find((u) => u / scale >= 9) ?? 10000;
     const seg = unitMm / scale;
     const by = top - 7;
@@ -180,14 +203,6 @@ export function composeSheet(project: Project, floor: Floor, o: SheetOptions): S
       frame.push(poly([{ x: margin + 6 + seg * i, y: by }, { x: margin + 6 + seg * (i + 1), y: by }, { x: margin + 6 + seg * (i + 1), y: by + 1.6 }, { x: margin + 6 + seg * i, y: by + 1.6 }], { fill: i % 2 ? "#ffffff" : "@ink", stroke: "@ink", lw: 0.12 }));
     }
     for (const i of [0, 2, 4]) text(margin + 6 + seg * i, by - 2, `${(unitMm * i) / 1000}${i === 4 ? " m" : ""}`, 2.1, { align: "center" });
-    const c = { x: w - margin - side - 12, y: margin + 13 };
-    const tip = (deg: number, r: number) => along(c, rotate({ x: 0, y: -1 }, deg), r);
-    frame.push(
-      { k: "poly", closed: true, stroke: "@ink", lw: 0.18, pts: Array.from({ length: 40 }, (_, i) => tip(i * 9, 6)) },
-      poly([tip(0, 8), tip(150, 5), { x: c.x, y: c.y + 2 }], { fill: "@ink" }),
-      poly([tip(0, 8), tip(210, 5), { x: c.x, y: c.y + 2 }], { fill: "#ffffff", stroke: "@ink", lw: 0.15 }),
-      label({ x: c.x, y: c.y - 10.4 }, tr("N"), { size: 3, unit: "mm", bold: true }),
-    );
   }
 
   return { w, h, name: floor.name, palette, scale, groups: [{ clip: area, prims: drawing }, { prims: frame }] };

@@ -35,13 +35,15 @@ interface DrawOptions {
   palette: Palette;
   /** Scales pens and pixel-sized text, for high-resolution images. */
   pen?: number;
+  /** Keeps text of any size. The screen leaves out labels that are too small to read. */
+  allText?: boolean;
 }
 
 /**
  * Draws primitives. Expects the context transform to map CSS pixels, and leaves
  * it that way.
  */
-export function drawPrims(ctx: CanvasRenderingContext2D, prims: Prim[], cam: Camera, { palette, pen = 1 }: DrawOptions) {
+export function drawPrims(ctx: CanvasRenderingContext2D, prims: Prim[], cam: Camera, { palette, pen = 1, allText = false }: DrawOptions) {
   const base = ctx.getTransform();
   const enter = () => ctx.setTransform(base.multiply(new DOMMatrix([cam.zoom, 0, 0, cam.zoom, -cam.x * cam.zoom, -cam.y * cam.zoom])));
   enter();
@@ -69,7 +71,7 @@ export function drawPrims(ctx: CanvasRenderingContext2D, prims: Prim[], cam: Cam
     }
     const shrink = p.fit ? Math.min(1, (p.fit.width * cam.zoom) / (p.fit.px * pen)) : 1;
     const size = p.unit === "mm" ? p.size * cam.zoom : p.size * pen * shrink;
-    if (size < (p.fit ? 5.5 * pen : 3)) continue;
+    if (!allText && size < (p.fit ? 5.5 * pen : 3)) continue;
     if (alpha !== 1) ctx.globalAlpha = alpha = 1;
     ctx.setTransform(base);
     ctx.translate((p.x - cam.x) * cam.zoom, (p.y - cam.y) * cam.zoom);

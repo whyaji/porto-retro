@@ -63,6 +63,7 @@ interface Actions {
   edit(fn: (f: Floor) => Floor): void;
   /** Preview an edit while dragging. Always starts from the drag's start. */
   preview(fn: (f: Floor) => Floor): void;
+  previewProject(fn: (p: Project) => Project): void;
   startDrag(): void;
   endDrag(): void;
   cancelDrag(): void;
@@ -167,9 +168,10 @@ export const useStudio = create<State & Actions>()((set, get) => {
     edit: (fn) => get().commit((p) => mapFloor(p, get().floorId, fn)),
 
     startDrag: () => set({ base: get().project }),
-    preview: (fn) => {
+    preview: (fn) => get().previewProject((p) => mapFloor(p, get().floorId, fn)),
+    previewProject: (fn) => {
       const { base, floorId } = get();
-      if (base) set(settle(mapFloor(base, floorId, fn), floorId));
+      if (base) set(settle(fn(base), floorId));
     },
     endDrag: () => {
       const { base, project, past } = get();
