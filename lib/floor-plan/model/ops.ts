@@ -1,8 +1,8 @@
 import { areCollinear, axisOf, JOIN_TOLERANCE, makeAxis } from "../geometry/walls";
-import { add, along, clamp, cross, dist, dot, inRegion, len, normDeg, rotate, segCross, sub, unit, type Pt } from "../geometry/vec";
+import { add, along, clamp, cross, dist, dot, inRegion, len, normDeg, rotate, segCross, sub, unit, upright, EMPTY_BOX, isEmptyBox, joinBox, type Pt } from "../geometry/vec";
 import { detectRooms } from "../geometry/rooms";
 import { finish, roomCategory } from "../catalog/materials";
-import { anchorPoint, landOn, roomGraph, wallsOf } from "./derive";
+import { anchorPoint, dimGeometry, floorBox, landOn, roomGraph, wallsOf } from "./derive";
 import { makeFloor, makeLand, makeRoom, uid } from "./factory";
 import type { Dim, DimAnchor, El, Floor, Land, Opening, Project, Room, Wall, Zone } from "./schema";
 
@@ -161,13 +161,22 @@ export function moveWallEnd(floor: Floor, wallId: string, end: "a" | "b", to: Pt
   };
 }
 
-export function rotateElements(floor: Floor, ids: string[], deg: number, about: Pt): Floor {
+/** Rotates a point without the rounding noise that builds up over many turns. */
+function turnPoint(p: Pt, deg: number, about: Pt, parts = 1e4): Pt {
+  const q = rotate(p, deg, about);
+  return { x: Math.round(q.x * parts) / parts, y: Math.round(q.y * parts) / parts };
+}
+
+/** Adds two directions, without rounding noise such as 269.99999999999994. */
+export const sumDeg = (a: number, b: number) => (Math.round(normDeg(a + b) * 1e6) / 1e6) % 360;
+
+export function rotateElements(floor: Floor, ids: string[], deg: number, about: Pt, parts?: number): Floor {
   return patchElements(floor, ids, (el): El => {
-    const turn = (p: Pt) => rotate(p, deg, about);
+    const turn = (p: Pt) => turnPoint(p, deg, about, parts);
     switch (el.type) {
       case "wall": return { ...el, a: turn(el.a), b: turn(el.b) };
       case "item":
-      case "note": return { ...el, ...turn(el), rot: normDeg(el.rot + deg) } as El;
+      case "note": return { ...el, ...turn(el), rot: sumDeg(el.rot, deg) } as El;
       case "line":
       case "zone":
       case "land": return { ...el, pts: el.pts.map(turn) };
@@ -175,6 +184,71 @@ export function rotateElements(floor: Floor, ids: string[], deg: number, about: 
       case "opening": return el;
     }
   });
+}
+
+/** Turns the whole drawing, locked and hidden parts too. North turns along when asked. */
+export const turnProject = (project: Project, deg: number, withNorth: boolean): Project =>
+  turnBy(project, deg, withNorth ? deg : 0);
+
+/** Undoes every turn of the whole drawing, however many there were. */
+export const resetTurn = (project: Project): Project => {
+  const { turn } = project.settings;
+  return turn ? turnBy(project, -turn.deg, -turn.north) : project;
+};
+
+/** Points north somewhere else. A direction set by hand stays when the drawing is reset. */
+export const setNorth = (project: Project, deg: number): Project => {
+  const { settings } = project;
+  const north = sumDeg(deg, 0);
+  return north === settings.north ? project : { ...project, settings: { ...settings, north, turn: settings.turn && { ...settings.turn, north: 0 } } };
+};
+
+function turnBy(project: Project, deg: number, northBy: number): Project {
+  const { settings } = project;
+  const north = sumDeg(settings.north, northBy);
+  const box = project.floors.reduce((b, f) => joinBox(b, floorBox(f)), EMPTY_BOX);
+  if (isEmptyBox(box)) return { ...project, settings: { ...settings, north, turn: null } };
+  // A centre on the grid keeps quarter turns on the grid. Later turns share it, so they can be undone exactly
+  const onGrid = (v: number) => Math.round(v / settings.gridSize) * settings.gridSize;
+  const old = settings.turn;
+  const about = old ? { x: old.x, y: old.y } : { x: onGrid((box.x0 + box.x1) / 2), y: onGrid((box.y0 + box.y1) / 2) };
+  const total = sumDeg(old?.deg ?? 0, deg);
+  const turn = total ? { deg: total, north: sumDeg(old?.north ?? 0, northBy), ...about } : null;
+  const next: Project = { ...project, settings: { ...settings, north, turn } };
+  // Extra digits on the way, so that coming back lands on the same numbers
+  const parts = total % 90 === 0 ? 1e3 : 1e6;
+  const quarter = deg % 90 === 0;
+  const swap = quarter && deg % 180 !== 0;
+
+  const before = (el: El): El => {
+    if (el.type !== "dim" || el.mode === "aligned" || quarter) return el;
+    // Off the page's axes only an aligned dimension can keep its length
+    const g = dimGeometry(el);
+    const b = along(el.a, g.d, g.length);
+    return dist(b, el.b) < 0.01 ? el : { ...el, b: { ...b, ref: null } };
+  };
+  const after = (el: El, old: El): El => {
+    if (el.type === "note") return { ...el, rot: normDeg(upright(el.rot > 180 ? el.rot - 360 : el.rot)) };
+    if (el.type !== "dim" || old.type !== "dim" || !quarter || old.mode === "aligned") return el;
+    return { ...el, mode: (old.mode === "horizontal") === swap ? "vertical" : "horizontal" };
+  };
+  return {
+    ...next,
+    floors: next.floors.map((f) => {
+      const turned = rotateElements({ ...f, elements: f.elements.map(before) }, f.elements.map((e) => e.id), deg, about, parts);
+      return normalize({
+        ...turned,
+        elements: turned.elements.map((el, i) => after(el, f.elements[i])),
+        rooms: f.rooms.map((r) => ({ ...r, anchor: turnPoint(r.anchor, deg, about, parts) })),
+        // Guides are upright or level, so they only survive quarter turns
+        guides: !quarter ? [] : f.guides.map((g) => {
+          const p = turnPoint(g.axis === "x" ? { x: g.pos, y: about.y } : { x: about.x, y: g.pos }, deg, about, parts);
+          const axis = swap ? (g.axis === "x" ? "y" : "x") : g.axis;
+          return { ...g, axis, pos: p[axis] };
+        }),
+      });
+    }),
+  };
 }
 
 export function flipElements(floor: Floor, ids: string[], axis: "x" | "y", about: Pt): Floor {

@@ -3,6 +3,7 @@
 import dynamic from "next/dynamic";
 import { Suspense, useEffect } from "react";
 import { useStudio, useViewport } from "@/lib/floor-plan/store";
+import { CompassDial } from "./Compass";
 import { ContextBar, ContextMenu } from "./ContextBar";
 import { Library } from "./Library";
 import { Panels } from "./Panels";
@@ -45,7 +46,7 @@ export default function Studio() {
         <ToolRail />
         <Library />
         <div className={`fp-stage is-${view}`}>
-          {view !== "3d" && <div className="fp-pane"><PlanCanvas /><ContextBar /></div>}
+          {view !== "3d" && <div className="fp-pane"><PlanCanvas /><CompassDial /><ContextBar /></div>}
           {view !== "2d" && <div className="fp-pane"><View3D /></div>}
         </div>
         <Panels />

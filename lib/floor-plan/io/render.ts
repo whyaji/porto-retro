@@ -49,7 +49,7 @@ export async function sheetToImage(sheet: Sheet, dpi: number, type: "image/png" 
       ctx.clip();
     }
     // Pens are paper millimetres here, so they scale with the resolution
-    drawPrims(ctx, g.prims, { zoom: k, x: 0, y: 0 }, { palette: sheet.palette, pen: k });
+    drawPrims(ctx, g.prims, { zoom: k, x: 0, y: 0 }, { palette: sheet.palette, pen: k, allText: true });
     ctx.restore();
   }
   return new Promise((done, fail) =>

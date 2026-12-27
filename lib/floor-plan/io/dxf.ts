@@ -2,7 +2,8 @@ import { makeAxis } from "../geometry/walls";
 import {
   along, angleOf, boxOf, cross, dist, dot, len, lineCross, mid, perp, rotate, sub, unit, type Pt,
 } from "../geometry/vec";
-import { buildPlan, type PlanOptions } from "../drawing/plan";
+import { compassPrims } from "../drawing/compass";
+import { buildPlan, planBox, type PlanOptions } from "../drawing/plan";
 import { wallsOf } from "../model/derive";
 import { makeLine, makeNote, makeWall } from "../model/factory";
 import type { El, Floor, Project, Wall } from "../model/schema";
@@ -20,6 +21,14 @@ const f = (v: number) => v.toFixed(3);
 
 export function floorToDxf(project: Project, floor: Floor, plan: PlanOptions): string {
   const groups = buildPlan(project, floor, { ...plan, hatches: false });
+  const { north, canvas: { compass } } = project.settings;
+  const around = planBox(groups);
+  if (compass !== "off" && Number.isFinite(around.x0)) {
+    // Beside the plan, 12 mm large on a 1:100 sheet
+    const r = 1200;
+    const prims = compassPrims({ x: around.x1 + r * 1.3, y: around.y0 + r }, r, north, compass, plan.tr);
+    groups.push({ id: null, layerId: "annotations", prims, box: { x0: around.x1, x1: around.x1 + r * 2.3, y0: around.y0, y1: around.y0 + r * 2 } });
+  }
   const layers = new Map<string, number>([["0", 7], ["A-ANNO-ROOM", 3]]);
   const layerOf = (id: string | null) => {
     if (!id) return "A-ANNO-ROOM";

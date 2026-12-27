@@ -5,6 +5,7 @@ import { addFloor } from "@/lib/floor-plan/model/ops";
 import type { Project, Settings } from "@/lib/floor-plan/model/schema";
 import { UNITS } from "@/lib/floor-plan/model/units";
 import { useStudio } from "@/lib/floor-plan/store";
+import { CompassFields } from "../Compass";
 import { useTr } from "../i18n";
 import { setTheme, useUi } from "../runtime";
 import { ColorField, LengthField, Modal, NumberField, Segmented, SelectField, SliderField, TextField, Toggle } from "../ui";
@@ -120,6 +121,8 @@ function Canvas() {
       <Toggle label={tr("Layout mode")} value={canvas.layout} onChange={(layout) => put({ layout })} />
       {toggles.map(([key, name]) => <Toggle key={key} label={tr(name)} value={Boolean(canvas[key])} onChange={(v) => put({ [key]: v })} />)}
       <p className="fp-help">{tr("Drag from a ruler to add a guide. Drag it back to remove it.")}</p>
+      <h3>{tr("Compass")}</h3>
+      <CompassFields />
     </>
   );
 }

@@ -5,7 +5,7 @@ import { planItem, planOpening } from "../editor/placement";
 import { withGroups } from "../editor/hit";
 import { snapBox } from "../editor/snap";
 import { axisOf } from "../geometry/walls";
-import { boxOf, clamp, distToPoly, inPoly, inRegion, isEmptyBox, nearestOnSeg, RAD, sub, type Pt } from "../geometry/vec";
+import { boxOf, clamp, distToPoly, inPoly, inRegion, isEmptyBox, nearestOnSeg, RAD, rotate, sub, type Pt } from "../geometry/vec";
 import { buildingBox, landOf, floorBox, floorElevation, itemCorners, itemSize, itemsOf, openingsOf, roomFaces, wallPieces, wallsOf } from "../model/derive";
 import { editableIds, endMargin, moveElements, patchElements } from "../model/ops";
 import type { Face } from "../geometry/rooms";
@@ -208,7 +208,9 @@ export class SceneView {
     const centre = this.bounds().getCenter(new THREE.Vector3());
     const r = this.radius();
     const azimuth = ((h - 6) / 12) * Math.PI;
-    const dir = new THREE.Vector3(Math.cos(azimuth), Math.max(0.09, day * 1.25), 0.55).normalize();
+    // The sun rises in the east, wherever that is on the plan
+    const flat = rotate({ x: Math.cos(azimuth), y: 0.55 }, useStudio.getState().project.settings.north);
+    const dir = new THREE.Vector3(flat.x, Math.max(0.09, day * 1.25), flat.y).normalize();
     this.sun.position.copy(centre).addScaledVector(dir, r * 3 + 10);
     this.sun.target.position.copy(centre);
     this.sun.intensity = day > 0 ? (0.5 + day * 2.9) * sunPower : 0;
@@ -312,11 +314,14 @@ export class SceneView {
 
   /* ---------- Camera ---------- */
 
-  preset(name: CameraPreset) {
+  /** Views named after the compass show the side of the building that is nearest to it. */
+  preset(name: CameraPreset, north = 0) {
     if (this.walking) this.walk(false);
     const b = this.bounds();
     const centre = b.getCenter(new THREE.Vector3());
-    const dir = new THREE.Vector3(...PRESETS[name]).normalize();
+    const [px, py, pz] = PRESETS[name];
+    const flat = rotate({ x: px, y: pz }, name === "top" ? 0 : Math.round(north / 90) * 90);
+    const dir = new THREE.Vector3(flat.x, py, flat.y).normalize();
     const fov = Math.min(this.persp.fov, 2 * Math.atan(Math.tan((this.persp.fov * RAD) / 2) * this.persp.aspect) / RAD);
     const distance = (this.radius() / Math.sin((fov * RAD) / 2)) * 1.12;
     this.ortho.zoom = 1;

@@ -34,6 +34,8 @@ export const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.ma
 export const RAD = Math.PI / 180;
 export const angleOf = (a: Pt) => Math.atan2(a.y, a.x) / RAD;
 export const normDeg = (deg: number) => ((deg % 360) + 360) % 360;
+/** The same line direction, turned so that text along it can be read. */
+export const upright = (deg: number) => (deg > 90 || deg <= -90 ? deg - 180 * Math.sign(deg) : deg);
 
 export function rotate(p: Pt, deg: number, about: Pt = { x: 0, y: 0 }): Pt {
   const c = Math.cos(deg * RAD);
