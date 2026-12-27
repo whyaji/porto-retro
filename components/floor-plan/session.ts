@@ -3,18 +3,31 @@
 import { useEffect } from "react";
 import { makeProject } from "@/lib/floor-plan/model/factory";
 import type { Project } from "@/lib/floor-plan/model/schema";
-import { readCustomItems, readFavorites, restoreSession, saveDraft, saveProject } from "@/lib/floor-plan/io/storage";
+import { readCustomItems, readFavorites, readProject, restoreSession, saveDraft, saveProject } from "@/lib/floor-plan/io/storage";
 import { useStudio } from "@/lib/floor-plan/store";
 import { cut, flipSelection, hideSelection, nudge, rotateSelection, runCommand, toggleLock } from "./commands";
 import { toggleLayout } from "./editing";
 import type { Tr } from "./i18n";
+import { projectInUrl, showInUrl } from "./address";
 import { fitPlan, fitSelection, live, useUi, zoomBy } from "./runtime";
 
 const SAVE_AFTER = 800;
+const NOT_HERE = "This project is not saved in this browser. It was deleted, or made on another device.";
 let timer = 0;
 let warned = false;
+/** The project as it was loaded, which needs no saving. */
+let loaded: Project | null = null;
+/** Tells other tabs about a save, so a tab with the same project never writes an old version over it. */
+let tabs: BroadcastChannel | null = null;
 
-export async function saveNow() {
+function show(project: Project, floorId?: string) {
+  window.clearTimeout(timer);
+  loaded = project;
+  useStudio.getState().load(project, floorId);
+}
+
+/** Resolves to whether the project is stored. */
+export async function saveNow(): Promise<boolean> {
   window.clearTimeout(timer);
   const { project, set, toast } = useStudio.getState();
   set({ save: "saving" });
@@ -22,25 +35,69 @@ export async function saveNow() {
     await saveProject(project);
     warned = false;
     // An edit made during the save has already queued the next one
-    if (useStudio.getState().project === project) set({ save: "saved" });
+    const now = useStudio.getState().project;
+    if (now === project) set({ save: "saved" });
+    // A new plan gets its address with its first save. Any other address is changed by whoever opens the project.
+    const id = projectInUrl();
+    if (now.id === project.id && (!id || id === project.id)) showInUrl(project, "replace");
+    tabs?.postMessage({ id: project.id, updatedAt: project.updatedAt });
+    return true;
   } catch {
     set({ save: "error" });
     if (!warned) toast("This browser could not store the project. Export a JSON file to keep your work.", "error");
     warned = true;
+    return false;
   }
 }
 
-/** Opens the last project, then keeps saving every change. */
+/** Follows the browser's Back and Forward buttons to another project. */
+async function followUrl() {
+  const id = projectInUrl();
+  const s = useStudio.getState();
+  if (!id || id === s.project.id) return;
+  if (s.save !== "saved") await saveNow();
+  const found = await readProject(id).catch(() => null);
+  // Another step was taken while this one was loading
+  if (projectInUrl() !== id) return;
+  if (!found) {
+    showInUrl(useStudio.getState().project, "replace");
+    return s.toast(NOT_HERE, "error");
+  }
+  show(found.project);
+  s.set({ dialog: null });
+  showInUrl(found.project, "replace");
+  requestAnimationFrame(fitPlan);
+}
+
+/** Takes over a newer version saved in another tab, unless this tab has changes of its own. */
+async function followTab({ data }: MessageEvent<{ id: string; updatedAt: number }>) {
+  const { project, save, base } = useStudio.getState();
+  if (data.id !== project.id || data.updatedAt <= project.updatedAt || save !== "saved" || base) return;
+  const found = await readProject(data.id).catch(() => null);
+  const now = useStudio.getState();
+  if (!found || now.project !== project || now.base) return;
+  show(found.project, now.floorId);
+  showInUrl(found.project, "replace");
+}
+
+/** Opens the project in the address, or the last one, then keeps saving every change. */
 export function useSession() {
   useEffect(() => {
     let dead = false;
     const s = useStudio.getState();
     s.set({ favorites: readFavorites(), customItems: readCustomItems() });
-    restoreSession().catch(() => null).then((found) => {
+    const asked = projectInUrl();
+    restoreSession(asked).catch(() => null).then((found) => {
       if (dead) return;
       if (found) {
-        s.load(found.project);
+        show(found.project);
+        showInUrl(found.project, "replace");
         if (found.recovered) s.toast("Recovered your latest changes", "success");
+      } else if (asked) {
+        // Forget what an earlier visit left open, so the wrong plan is not shown for this address
+        show(makeProject("Untitled plan"));
+        showInUrl(null, "replace");
+        s.toast(NOT_HERE, "error");
       }
       s.set({ ready: true, ...(found ? {} : { dialog: "projects" }) });
       requestAnimationFrame(fitPlan);
@@ -51,7 +108,7 @@ export function useSession() {
       timer = window.setTimeout(() => (useStudio.getState().base ? queue() : void saveNow()), SAVE_AFTER);
     };
     const stop = useStudio.subscribe((now, before) => {
-      if (!now.ready || !before.ready || now.project === before.project) return;
+      if (!now.ready || !before.ready || now.project === before.project || now.project === loaded) return;
       if (now.save !== "dirty") now.set({ save: "dirty" });
       queue();
     });
@@ -62,6 +119,10 @@ export function useSession() {
     const hidden = () => {
       if (document.visibilityState === "hidden") leave();
     };
+    const back = () => void followUrl();
+    const channel = (tabs = new BroadcastChannel("patriaworks-floor-plan"));
+    channel.onmessage = (e) => void followTab(e);
+    window.addEventListener("popstate", back);
     window.addEventListener("pagehide", leave);
     document.addEventListener("visibilitychange", hidden);
     return () => {
@@ -69,6 +130,9 @@ export function useSession() {
       stop();
       leave();
       window.clearTimeout(timer);
+      channel.close();
+      tabs = null;
+      window.removeEventListener("popstate", back);
       window.removeEventListener("pagehide", leave);
       document.removeEventListener("visibilitychange", hidden);
     };
@@ -79,10 +143,16 @@ export function useSession() {
 export async function openProject(project: Project) {
   const s = useStudio.getState();
   if (s.save !== "saved") await saveNow();
-  s.load(project);
+  show(project);
   s.set({ dialog: null });
   requestAnimationFrame(fitPlan);
-  await saveNow();
+  if (await saveNow() && useStudio.getState().project.id === project.id) showInUrl(project, "push");
+}
+
+/** Leaves an empty plan open. It is stored once something is drawn. */
+export function closeProject(tr: Tr) {
+  show(blankProject(tr));
+  showInUrl(null, "replace");
 }
 
 export const blankProject = (tr: Tr) => makeProject(tr("Untitled plan"), tr("Ground floor"));

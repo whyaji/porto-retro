@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { TbBuildingCottage, TbCopy, TbFileImport, TbFilePlus, TbHistory, TbHome2, TbMap2, TbTrash } from "react-icons/tb";
+import { TbBuildingCottage, TbCopy, TbExternalLink, TbFileImport, TbFilePlus, TbHistory, TbHome2, TbMap2, TbTrash } from "react-icons/tb";
 import { useI18n } from "@/context/i18n-context";
 import { deleteProject, listBackups, listProjects, readBackup, readProject, type Backup, type ProjectInfo } from "@/lib/floor-plan/io/storage";
 import { uid } from "@/lib/floor-plan/model/factory";
@@ -10,7 +10,8 @@ import type { Project } from "@/lib/floor-plan/model/schema";
 import { sampleHouse, sampleStudio } from "@/lib/floor-plan/model/samples";
 import { useStudio } from "@/lib/floor-plan/store";
 import { useTr } from "../i18n";
-import { openLibrary, blankProject, openProject } from "../session";
+import { projectUrl } from "../address";
+import { openLibrary, blankProject, closeProject, openProject } from "../session";
 import { isNarrow } from "../runtime";
 import { Modal } from "../ui";
 
@@ -48,11 +49,8 @@ export function ProjectsDialog({ onClose }: { onClose(): void }) {
   const remove = async (id: string) => {
     setAsking(null);
     await deleteProject(id).catch(() => toast("This project could not be deleted", "error"));
-    if (id === current) {
-      // Nothing is open any more, so start fresh without saving the deleted plan again
-      const s = useStudio.getState();
-      s.load(blankProject(tr));
-    }
+    // Nothing is open any more, so start fresh without saving the deleted plan again
+    if (id === current) closeProject(tr);
     refresh();
   };
   const restore = async (key: string) => {
@@ -91,9 +89,17 @@ export function ProjectsDialog({ onClose }: { onClose(): void }) {
       <ul className="fp-projects">
         {list?.map((p) => (
           <li key={p.id} className={p.id === current ? "is-on" : ""}>
-            <button type="button" className="fp-item" onClick={() => void open(p.id)}>
+            {/* A real link, so Ctrl+click and the middle button open it in a new tab */}
+            <a
+              href={projectUrl(p.id)} className="fp-item"
+              onClick={(e) => {
+                if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+                e.preventDefault();
+                void open(p.id);
+              }}
+            >
               <b>{p.name}</b><small>{when(p.updatedAt)}, {tr(p.floors === 1 ? "{n} floor" : "{n} floors", { n: p.floors })}{p.id === current ? `, ${tr("open now")}` : ""}</small>
-            </button>
+            </a>
             {asking === p.id ? (
               <>
                 <button type="button" className="fp-btn is-danger" autoFocus onClick={() => void remove(p.id)}><span>{tr("Delete for good")}</span></button>
@@ -101,6 +107,7 @@ export function ProjectsDialog({ onClose }: { onClose(): void }) {
               </>
             ) : (
               <>
+                <a href={projectUrl(p.id)} target="_blank" className="fp-btn" aria-label={tr("Open {name} in a new tab", { name: p.name })}><TbExternalLink aria-hidden /></a>
                 <button type="button" className="fp-btn" onClick={() => void copy(p.id)} aria-label={tr("Duplicate {name}", { name: p.name })}><TbCopy aria-hidden /></button>
                 <button type="button" className="fp-btn" onClick={() => setAsking(p.id)} aria-label={tr("Delete {name}", { name: p.name })}><TbTrash aria-hidden /></button>
               </>

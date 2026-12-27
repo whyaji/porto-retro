@@ -11,7 +11,9 @@ const DB = "patriaworks-floor-plan";
 const PROJECTS = "projects";
 const BACKUPS = "backups";
 const LAST = "fp_last_project";
+/** Each project has its own draft, so tabs with different projects never touch each other's. */
 const DRAFT = "fp_draft";
+const draftKey = (id: string) => `${DRAFT}:${id}`;
 const FAVORITES = "fp_favorites";
 const CUSTOM = "fp_custom_items";
 const BACKUP_EVERY = 5 * 60_000;
@@ -80,7 +82,7 @@ export function parseProject(data: unknown): Project {
 export async function saveProject(project: Project): Promise<void> {
   await run(PROJECTS, "readwrite", (s) => s.put(project));
   localStorage.setItem(LAST, project.id);
-  localStorage.removeItem(DRAFT);
+  localStorage.removeItem(draftKey(project.id));
   await backup(project);
 }
 
@@ -131,32 +133,69 @@ export async function deleteProject(id: string): Promise<void> {
   await run(PROJECTS, "readwrite", (s) => s.delete(id));
   for (const b of await listBackups(id)) await run(BACKUPS, "readwrite", (s) => s.delete(b.key));
   if (localStorage.getItem(LAST) === id) localStorage.removeItem(LAST);
+  localStorage.removeItem(draftKey(id));
 }
 
 /** Synchronous copy for the moment the tab closes, when IndexedDB is too slow. */
 export function saveDraft(project: Project) {
   try {
-    localStorage.setItem(DRAFT, JSON.stringify(project));
+    localStorage.setItem(draftKey(project.id), JSON.stringify(project));
   } catch {
     // Larger than the quota: the last autosave still stands
   }
 }
 
-/** The project to open on arrival: the newest of the last save and the draft. */
-export async function restoreSession(): Promise<{ project: Project; recovered: boolean } | null> {
-  let draft: Project | null = null;
-  try {
-    const raw = localStorage.getItem(DRAFT);
-    if (raw) draft = parseProject(JSON.parse(raw));
-  } catch {
-    localStorage.removeItem(DRAFT);
+/** Stores a draft unless a newer save exists. One transaction, so another tab cannot save in between. */
+async function storeDraft(draft: Project): Promise<boolean> {
+  const db = await open();
+  return new Promise((done, fail) => {
+    const tx = db.transaction(PROJECTS, "readwrite");
+    const store = tx.objectStore(PROJECTS);
+    let newer = false;
+    const req = store.get(draft.id) as IDBRequest<Project | undefined>;
+    req.onsuccess = () => {
+      newer = !req.result || draft.updatedAt > req.result.updatedAt;
+      if (newer) store.put(draft);
+    };
+    tx.oncomplete = () => done(newer);
+    tx.onerror = tx.onabort = () => fail(tx.error);
+  });
+}
+
+/** Moves the drafts of closed tabs into the project store. Returns those that held unsaved work, newest first. */
+async function collectDrafts(): Promise<Project[]> {
+  const found: Project[] = [];
+  for (const key of Object.keys(localStorage).filter((k) => k === DRAFT || k.startsWith(`${DRAFT}:`))) {
+    const raw = localStorage.getItem(key);
+    if (!raw) continue;
+    let draft: Project;
+    try {
+      draft = parseProject(JSON.parse(raw));
+    } catch {
+      localStorage.removeItem(key);
+      continue;
+    }
+    try {
+      if (await storeDraft(draft)) found.push(draft);
+      // Another tab may have written a newer draft meanwhile
+      if (localStorage.getItem(key) === raw) localStorage.removeItem(key);
+    } catch {
+      // The store is blocked: the draft is the only copy, so it stays
+      found.push(draft);
+    }
   }
-  const last = localStorage.getItem(LAST);
-  const saved = last ? await readProject(last) : null;
-  if (draft && (!saved || (draft.id === saved.project.id && draft.updatedAt > saved.project.updatedAt))) {
-    return { project: draft, recovered: true };
-  }
-  return saved;
+  found.sort((a, b) => b.updatedAt - a.updatedAt);
+  if (found[0]) localStorage.setItem(LAST, found[0].id);
+  return found;
+}
+
+/** The project to open on arrival: the one asked for, or else the one used last. */
+export async function restoreSession(id: string | null): Promise<{ project: Project; recovered: boolean } | null> {
+  const drafts = await collectDrafts();
+  const wanted = id ?? localStorage.getItem(LAST);
+  if (!wanted) return null;
+  const draft = drafts.find((d) => d.id === wanted);
+  return draft ? { project: draft, recovered: true } : readProject(wanted);
 }
 
 const readList = <T>(key: string): T[] => {

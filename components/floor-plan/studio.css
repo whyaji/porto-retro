@@ -219,7 +219,7 @@ html.fp-open body {
 .fp-pop hr { width: auto; height: 1px; margin: 5px 0; }
 .fp-pop.is-menu { padding: 5px; }
 .fp-item { display: flex; align-items: center; gap: 9px; min-height: 30px; width: 100%; padding: 4px 8px; border-radius: 5px; text-align: left; }
-button.fp-item:hover, button.fp-item:focus-visible { background: var(--hover); }
+:is(button, a).fp-item:hover, :is(button, a).fp-item:focus-visible { background: var(--hover); }
 .fp-item svg { width: 16px; height: 16px; color: var(--soft); }
 .fp-item kbd { margin-left: auto; }
 .fp-item.is-danger, .fp-item.is-danger svg { color: var(--bad); }
