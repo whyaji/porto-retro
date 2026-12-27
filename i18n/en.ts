@@ -5,6 +5,7 @@ export const enTranslations = {
     experience: "Experience",
     skills: "Skills",
     products: "Products",
+    apps: "Apps",
     projects: "Projects",
     contact: "Contact",
     downloadCV: "Download Resume",
@@ -37,6 +38,15 @@ export const enTranslations = {
     visit: "Visit",
     newTab: "(opens in a new tab)",
     heroLabel: "PRODUCTS ON SALE",
+  },
+  apps: {
+    badge: "APPS",
+    title: "Apps You Can Use Right Now",
+    subtitle: "They run right here in your browser. Nothing to install and no account to make.",
+    viewAll: "See App Details",
+    free: "Free to use",
+    featuresLabel: "Main features",
+    open: "Open",
   },
   about: {
     title: "About Me",

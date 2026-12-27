@@ -37,9 +37,21 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "weekly",
       priority: 0.9,
     },
+    {
+      url: `${baseUrl}/apps`,
+      lastModified: new Date(),
+      changeFrequency: "monthly",
+      priority: 0.8,
+    },
     ...companyRoutes,
     {
       url: `${baseUrl}/utbk-ukppu`,
+      lastModified: new Date(),
+      changeFrequency: "monthly",
+      priority: 0.7,
+    },
+    {
+      url: `${baseUrl}/app/floor-plan`,
       lastModified: new Date(),
       changeFrequency: "monthly",
       priority: 0.7,

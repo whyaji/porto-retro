@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getSiteIdentity } from "@/lib/data/site";
 import { companyData } from "@/lib/data/company";
 import { IS_COMPANY_MODE } from "@/lib/site-mode";
+import type { AppEntry } from "@/types/app";
 import type { ShowcaseProduct } from "@/types/product";
 import type { ProjectMeta } from "@/types/project";
 
@@ -280,6 +281,33 @@ export function getProductListJsonLd(products: ShowcaseProduct[]) {
         description: product.tagline.en,
         url: product.link,
         image: absoluteUrl(product.showcase.image),
+        author: {
+          "@type": IS_COMPANY_MODE ? "Organization" : "Person",
+          name: AUTHOR_NAME,
+          url: SITE_URL,
+        },
+      },
+    })),
+  };
+}
+
+/** Free apps that run on this site, listed for search engines on /apps. */
+export function getAppListJsonLd(apps: AppEntry[]) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    itemListElement: apps.map((app, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      item: {
+        "@type": "WebApplication",
+        name: app.name,
+        description: app.tagline.en,
+        url: absoluteUrl(app.href),
+        image: absoluteUrl(app.screenshots[0].src),
+        applicationCategory: app.schemaCategory,
+        operatingSystem: "Any",
+        offers: { "@type": "Offer", price: 0, priceCurrency: "IDR" },
         author: {
           "@type": IS_COMPANY_MODE ? "Organization" : "Person",
           name: AUTHOR_NAME,

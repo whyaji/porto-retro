@@ -25,7 +25,8 @@ export const Footer: React.FC = () => {
     pathname.startsWith("/utbk-ukppu") ||
     pathname.startsWith("/app/utbk-ukppu") ||
     pathname.startsWith("/chat-ai") ||
-    pathname.startsWith("/app/chat-ai")
+    pathname.startsWith("/app/chat-ai") ||
+    pathname.startsWith("/app/floor-plan")
   ) {
     return null;
   }
@@ -169,6 +170,15 @@ export const Footer: React.FC = () => {
                   aria-label="Footer Products link"
                 >
                   &gt; {t.nav.products}
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/apps"
+                  className="hover:text-[var(--gold)] transition-colors"
+                  aria-label="Footer Apps link"
+                >
+                  &gt; {t.nav.apps}
                 </Link>
               </li>
               {IS_COMPANY_MODE && (
