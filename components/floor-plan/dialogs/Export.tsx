@@ -8,7 +8,7 @@ import { floorToDxf } from "@/lib/floor-plan/io/dxf";
 import { download, fileName, sheetsToPdf, sheetToImage, sheetToSvg } from "@/lib/floor-plan/io/render";
 import { composeSheet, SCALES, type PaperId, type SheetOptions } from "@/lib/floor-plan/io/sheet";
 import { useStudio } from "@/lib/floor-plan/store";
-import { CompassFields } from "../Compass";
+import { useExportCompass } from "../Compass";
 import { useTr } from "../i18n";
 import { Modal, NumberField, Section, Segmented, SelectField, Toggle } from "../ui";
 import { InfoFields } from "./Settings";
@@ -26,6 +26,8 @@ export function ExportDialog({ onClose }: { onClose(): void }) {
   const tr = useTr();
   const { locale } = useI18n();
   const project = useStudio((s) => s.project);
+  // Drawings use a copy with its own compass and rotation. The other formats export the project as it is
+  const { project: drawing, fields: compassFields } = useExportCompass(project);
   const current = useStudio((s) => s.floorId);
   const toast = useStudio((s) => s.toast);
   const [format, setFormat] = useState<Format>("pdf");
@@ -40,21 +42,22 @@ export function ExportDialog({ onClose }: { onClose(): void }) {
   const [busy, setBusy] = useState(false);
 
   const sheets = format === "pdf" || format === "png" || format === "jpeg" || format === "svg";
-  const chosen = project.floors.filter((f) => floors.includes(f.id));
+  const flat = sheets || format === "dxf";
+  const chosen = (flat ? drawing : project).floors.filter((f) => floors.includes(f.id));
   const options: SheetOptions = useMemo(() => ({
     paper, customW: size.w, customH: size.h, landscape, scale: scale === "fit" ? null : Number(scale), ...frame, plan: { ...plan, tr }, locale,
   }), [paper, size, landscape, scale, frame, plan, tr, locale]);
   const first = chosen[0];
-  const preview = useMemo(() => (first && sheets ? composeSheet(project, first, options) : null), [first, options, project, sheets]);
+  const preview = useMemo(() => (first && sheets ? composeSheet(drawing, first, options) : null), [drawing, first, options, sheets]);
   const tooBig = useMemo(
-    () => scale !== "fit" && sheets && project.floors.some((f) => floors.includes(f.id) && composeSheet(project, f, { ...options, scale: null }).scale > Number(scale)),
-    [floors, options, project, scale, sheets],
+    () => scale !== "fit" && sheets && drawing.floors.some((f) => floors.includes(f.id) && composeSheet(drawing, f, { ...options, scale: null }).scale > Number(scale)),
+    [drawing, floors, options, scale, sheets],
   );
 
   const run = async () => {
     setBusy(true);
     try {
-      const make = () => chosen.map((f) => composeSheet(project, f, options));
+      const make = () => chosen.map((f) => composeSheet(drawing, f, options));
       const name = (part: string, ext: string) => `${fileName(project.name, part)}.${ext}`;
       // Browsers drop downloads that start at the same moment
       const each = async (files: [Blob | string, string, string][]) => {
@@ -70,7 +73,7 @@ export function ExportDialog({ onClose }: { onClose(): void }) {
         for (const s of make()) files.push([await sheetToImage(s, Number(dpi), type), name(s.name, format === "jpeg" ? "jpg" : "png"), type]);
         await each(files);
       } else if (format === "svg") await each(make().map((s) => [sheetToSvg(s), name(s.name, "svg"), "image/svg+xml"]));
-      else if (format === "dxf") await each(chosen.map((f) => [floorToDxf(project, f, options.plan), name(f.name, "dxf"), "application/dxf"]));
+      else if (format === "dxf") await each(chosen.map((f) => [floorToDxf(drawing, f, options.plan), name(f.name, "dxf"), "application/dxf"]));
       else if (format === "json") download(JSON.stringify(project), name("", "json"), "application/json");
       else {
         const { exportModel } = await import("@/lib/floor-plan/three/export");
@@ -136,8 +139,13 @@ export function ExportDialog({ onClose }: { onClose(): void }) {
               {frame.titleBlock && <Section title={tr("Project information")} open={false}><InfoFields /></Section>}
             </>
           )}
-          {(sheets || format === "dxf") && <Section title={tr("Compass and rotation")}><CompassFields /></Section>}
-          {(sheets || format === "dxf") && (
+          {flat && (
+            <Section title={tr("Compass and rotation")}>
+              <p className="fp-help">{tr("Only for this export. Your plan stays as it is.")}</p>
+              {compassFields}
+            </Section>
+          )}
+          {flat && (
             <Section title={tr("Drawing content")} open={sheets}>
               {PLAN.filter(([key]) => sheets || (key !== "roomColors" && key !== "hatches")).map(([key, name]) => (
                 <Toggle key={key} label={tr(name)} value={Boolean(plan[key])} onChange={(on) => setPlan({ ...plan, [key]: on })} />

@@ -168,7 +168,7 @@ function turnPoint(p: Pt, deg: number, about: Pt, parts = 1e4): Pt {
 }
 
 /** Adds two directions, without rounding noise such as 269.99999999999994. */
-const sumDeg = (a: number, b: number) => (Math.round(normDeg(a + b) * 1e6) / 1e6) % 360;
+export const sumDeg = (a: number, b: number) => (Math.round(normDeg(a + b) * 1e6) / 1e6) % 360;
 
 export function rotateElements(floor: Floor, ids: string[], deg: number, about: Pt, parts?: number): Floor {
   return patchElements(floor, ids, (el): El => {
