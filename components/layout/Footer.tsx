@@ -25,7 +25,8 @@ export const Footer: React.FC = () => {
     pathname.startsWith("/utbk-ukppu") ||
     pathname.startsWith("/app/utbk-ukppu") ||
     pathname.startsWith("/chat-ai") ||
-    pathname.startsWith("/app/chat-ai")
+    pathname.startsWith("/app/chat-ai") ||
+    pathname.startsWith("/app/floor-plan")
   ) {
     return null;
   }

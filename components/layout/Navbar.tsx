@@ -49,7 +49,11 @@ export const Navbar: React.FC = () => {
     }
   }, []);
 
-  if (pathname.startsWith("/utbk-ukppu") || pathname.startsWith("/app/utbk-ukppu")) {
+  if (
+    pathname.startsWith("/utbk-ukppu") ||
+    pathname.startsWith("/app/utbk-ukppu") ||
+    pathname.startsWith("/app/floor-plan")
+  ) {
     return null;
   }
 
