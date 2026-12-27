@@ -1,0 +1,73 @@
+[
+  {
+    "id": "denah-studio",
+    "name": "Denah Studio",
+    "category": {
+      "en": "Floor plan designer",
+      "id": "Perancang denah rumah"
+    },
+    "tagline": {
+      "en": "Plan a house from the land up: divide the plot, draw the rooms, and see it in 3D while you work.",
+      "id": "Rancang rumah mulai dari lahannya: bagi kavling, gambar ruangan, dan lihat hasilnya dalam 3D sambil bekerja."
+    },
+    "features": {
+      "en": [
+        "Draw walls, doors, windows, stairs, and furniture with live dimensions",
+        "Layout mode hides wall thickness, so you can focus on dividing land and rooms",
+        "Edit in 2D and 3D side by side, or walk through the house",
+        "Set out land, setbacks, roads, gardens, and carports",
+        "See how the area is shared out, with building coverage and floor area ratio checks",
+        "Export to PDF, PNG, SVG, DXF, and GLB",
+        "Projects are saved in your own browser, not on a server"
+      ],
+      "id": [
+        "Gambar dinding, pintu, jendela, tangga, dan perabot dengan ukuran yang langsung tampil",
+        "Mode tata letak menyembunyikan tebal dinding, jadi Anda bisa fokus membagi lahan dan ruangan",
+        "Edit 2D dan 3D berdampingan, atau berjalan di dalam rumahnya",
+        "Atur lahan, garis sempadan, jalan, taman, dan carport",
+        "Lihat pembagian luas, lengkap dengan pemeriksaan KDB dan KLB",
+        "Ekspor ke PDF, PNG, SVG, DXF, dan GLB",
+        "Proyek disimpan di browser Anda sendiri, bukan di server"
+      ]
+    },
+    "href": "/app/floor-plan",
+    "accent": "#00695c",
+    "screenshots": [
+      {
+        "src": "/apps/denah-studio-split.webp",
+        "alt": {
+          "en": "Denah Studio with a colored house plan on the left and the same house in 3D on the right",
+          "id": "Denah Studio dengan denah rumah berwarna di kiri dan rumah yang sama dalam 3D di kanan"
+        },
+        "caption": {
+          "en": "Plan and 3D, side by side",
+          "id": "Denah dan 3D berdampingan"
+        }
+      },
+      {
+        "src": "/apps/denah-studio-areas.webp",
+        "alt": {
+          "en": "A 400 square meter plot divided into house, garden, carport, and pool, next to a list of each area and its share",
+          "id": "Lahan 400 meter persegi yang dibagi menjadi rumah, taman, carport, dan kolam, di samping daftar luas dan persentasenya"
+        },
+        "caption": {
+          "en": "How the land is shared out, checked against building limits",
+          "id": "Pembagian lahan, diperiksa terhadap batas bangunan"
+        }
+      },
+      {
+        "src": "/apps/denah-studio-3d.webp",
+        "alt": {
+          "en": "Cutaway 3D view of a furnished two-storey house with a carport, garden, and pool",
+          "id": "Tampilan 3D terpotong dari rumah dua lantai berperabot dengan carport, taman, dan kolam"
+        },
+        "caption": {
+          "en": "The furnished house in 3D, with the walls cut away",
+          "id": "Rumah berperabot dalam 3D, dengan dinding dipotong"
+        }
+      }
+    ],
+    "schemaCategory": "DesignApplication",
+    "tech": ["Next.js", "React", "TypeScript", "Three.js", "Zustand"]
+  }
+]

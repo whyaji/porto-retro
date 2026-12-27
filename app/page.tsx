@@ -7,6 +7,7 @@ import { ExperienceSection } from "@/components/sections/ExperienceSection";
 import { SkillsMatrix } from "@/components/sections/SkillsMatrix";
 import { ServicesSection } from "@/components/sections/ServicesSection";
 import { ProductsSection } from "@/components/sections/ProductsSection";
+import { AppsSection } from "@/components/sections/AppsSection";
 import { ScrollReveal } from "@/components/ui/ScrollReveal";
 import { IS_COMPANY_MODE } from "@/lib/site-mode";
 import { pageMetadata, DEFAULT_TITLE } from "@/lib/seo";
@@ -68,6 +69,10 @@ export default function HomePage() {
 
         <ScrollReveal>
           <ProductsSection />
+        </ScrollReveal>
+
+        <ScrollReveal>
+          <AppsSection />
         </ScrollReveal>
 
         {IS_COMPANY_MODE && (

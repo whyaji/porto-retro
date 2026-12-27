@@ -172,6 +172,15 @@ export const Footer: React.FC = () => {
                   &gt; {t.nav.products}
                 </Link>
               </li>
+              <li>
+                <Link
+                  href="/apps"
+                  className="hover:text-[var(--gold)] transition-colors"
+                  aria-label="Footer Apps link"
+                >
+                  &gt; {t.nav.apps}
+                </Link>
+              </li>
               {IS_COMPANY_MODE && (
                 <li>
                   <Link

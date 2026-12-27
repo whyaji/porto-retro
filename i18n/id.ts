@@ -5,6 +5,7 @@ export const idTranslations = {
     experience: "Pengalaman",
     skills: "Keahlian",
     products: "Produk",
+    apps: "Aplikasi",
     projects: "Proyek",
     contact: "Kontak",
     downloadCV: "Unduh Resume",
@@ -37,6 +38,15 @@ export const idTranslations = {
     visit: "Kunjungi",
     newTab: "(terbuka di tab baru)",
     heroLabel: "PRODUK YANG DIJUAL",
+  },
+  apps: {
+    badge: "APLIKASI",
+    title: "Aplikasi yang Bisa Langsung Dipakai",
+    subtitle: "Berjalan langsung di browser Anda. Tidak perlu memasang apa pun atau membuat akun.",
+    viewAll: "Lihat Detail Aplikasi",
+    free: "Gratis dipakai",
+    featuresLabel: "Fitur utama",
+    open: "Buka",
   },
   about: {
     title: "Tentang Saya",

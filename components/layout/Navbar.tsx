@@ -61,6 +61,7 @@ export const Navbar: React.FC = () => {
     { href: "/", label: t.nav.home },
     { href: "/about", label: t.nav.about },
     { href: "/products", label: t.nav.products },
+    { href: "/apps", label: t.nav.apps },
     ...(IS_COMPANY_MODE ? [{ href: "/ai", label: t.nav.ai }] : []),
     { href: "/experience", label: t.nav.experience },
     { href: "/skills", label: t.nav.skills },
